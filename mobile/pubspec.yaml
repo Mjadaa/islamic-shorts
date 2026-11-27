@@ -26,6 +26,8 @@ dependencies:
   url_launcher: 6.3.3
   package_info_plus: 10.2.2
   cached_network_image: 3.4.1
+  ota_update: 7.1.0
+  device_info_plus: 13.3.0
 
 dev_dependencies:
   flutter_test:

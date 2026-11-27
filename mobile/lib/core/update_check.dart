@@ -19,16 +19,39 @@ bool isNewer(String latestTag, String current) {
 }
 
 class UpdateInfo {
-  const UpdateInfo(this.version, this.pageUrl);
+  const UpdateInfo(this.version, this.pageUrl, {this.apkUrl});
   final String version;
   final String pageUrl;
+
+  /// Direct APK download for this phone, when the release has one.
+  final String? apkUrl;
+}
+
+/// The release asset for this phone: the small arm64 APK on 64-bit ARM, else the universal one.
+String? pickApk(List<dynamic> assets, List<String> abis) {
+  String? find(bool Function(String name) test) {
+    for (final a in assets) {
+      final name = (a as Map)['name'] as String? ?? '';
+      if (name.endsWith('.apk') && test(name)) return a['browser_download_url'] as String?;
+    }
+    return null;
+  }
+
+  if (abis.contains('arm64-v8a')) {
+    final arm = find((n) => n.endsWith('-arm64.apk'));
+    if (arm != null) return arm;
+  }
+  return find((n) => !n.endsWith('-arm64.apk'));
 }
 
 /// Checks GitHub Releases for a newer APK, at most once a day.
 class UpdateCheck {
-  UpdateCheck(this.client, this.prefs);
+  UpdateCheck(this.client, this.prefs, {this.abis = const []});
   final http.Client client;
   final SharedPreferences prefs;
+
+  /// The phone's supported ABIs (device_info_plus), used to pick the APK.
+  final List<String> abis;
   static const _api = 'https://api.github.com/repos/Mjadaa/islamic-shorts/releases/latest';
   static const _key = 'update.lastCheck';
 
@@ -41,7 +64,9 @@ class UpdateCheck {
       if (res.statusCode != 200) return null;
       final j = jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
       final tag = j['tag_name'] as String? ?? '';
-      return isNewer(tag, current) ? UpdateInfo(tag.replaceFirst('v', ''), j['html_url'] as String) : null;
+      if (!isNewer(tag, current)) return null;
+      return UpdateInfo(tag.replaceFirst('v', ''), j['html_url'] as String,
+          apkUrl: pickApk(j['assets'] as List? ?? const [], abis));
     } catch (_) {
       return null;
     }

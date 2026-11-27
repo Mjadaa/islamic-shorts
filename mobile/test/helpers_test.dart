@@ -71,6 +71,22 @@ void main() {
     expect(uri.queryParameters['body'], contains('قناة'));
   });
 
+  group('pickApk', () {
+    const assets = [
+      {'name': 'islamic-shorts-2.0.5-arm64.apk', 'browser_download_url': 'https://x/arm64.apk'},
+      {'name': 'islamic-shorts-2.0.5.apk', 'browser_download_url': 'https://x/universal.apk'},
+    ];
+    test('arm64 phones get the small arm64 APK', () {
+      expect(pickApk(assets, ['arm64-v8a', 'armeabi-v7a']), 'https://x/arm64.apk');
+    });
+    test('other phones get the universal APK', () {
+      expect(pickApk(assets, ['armeabi-v7a']), 'https://x/universal.apk');
+    });
+    test('release without APKs → null', () {
+      expect(pickApk(const [], ['arm64-v8a']), isNull);
+    });
+  });
+
   test('version comparison', () {
     expect(isNewer('v2.0.14', '2.0.9'), isTrue);
     expect(isNewer('v2.0.9', '2.0.9'), isFalse);

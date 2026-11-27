@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:device_info_plus/device_info_plus.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
@@ -23,16 +24,18 @@ Future<void> main() async {
   final client = http.Client();
   final feed = FeedApi(client: client, cacheDir: await getApplicationSupportDirectory());
   final version = (await PackageInfo.fromPlatform()).version;
-  runApp(IslamicShortsApp(prefs: prefs, store: store, feed: feed, client: client, version: version));
+  final abis = (await DeviceInfoPlugin().androidInfo).supportedAbis;
+  runApp(IslamicShortsApp(prefs: prefs, store: store, feed: feed, client: client, version: version, abis: abis));
 }
 
 class IslamicShortsApp extends StatefulWidget {
-  const IslamicShortsApp({super.key, required this.prefs, required this.store, required this.feed, required this.client, required this.version});
+  const IslamicShortsApp({super.key, required this.prefs, required this.store, required this.feed, required this.client, required this.version, required this.abis});
   final SharedPreferences prefs;
   final LocalStore store;
   final FeedApi feed;
   final http.Client client;
   final String version;
+  final List<String> abis;
 
   @override
   State<IslamicShortsApp> createState() => _IslamicShortsAppState();
@@ -75,7 +78,7 @@ class _IslamicShortsAppState extends State<IslamicShortsApp> {
         initialIndex: AppShell.reelsTab,
         onTabChanged: _onTab,
         banner: UpdateBanner(
-          check: () => UpdateCheck(widget.client, widget.prefs).check(current: widget.version, now: DateTime.now()),
+          check: () => UpdateCheck(widget.client, widget.prefs, abis: widget.abis).check(current: widget.version, now: DateTime.now()),
         ),
         pages: [
           const _Soon('صفحة اليوم'),

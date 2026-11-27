@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_shorts/app/theme.dart';
@@ -45,6 +47,42 @@ void main() {
     await tester.pumpWidget(wrap(UpdateBanner(check: () async => null)));
     await tester.pumpAndSettle();
     expect(find.textContaining('يتوفر تحديث'), findsNothing);
+  });
+
+  testWidgets('update button downloads in the app and shows progress', (tester) async {
+    final progress = StreamController<UpdateProgress>();
+    String? requested;
+    await tester.pumpWidget(wrap(UpdateBanner(
+      check: () async => const UpdateInfo('2.0.14', 'https://page', apkUrl: 'https://x/a.apk'),
+      install: (url) {
+        requested = url;
+        return progress.stream;
+      },
+    )));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تحديث'));
+    await tester.pump();
+    expect(requested, 'https://x/a.apk');
+    progress.add(const UpdateProgress.downloading(40));
+    await tester.pump();
+    expect(find.text('جارٍ تنزيل التحديث… 40%'), findsOneWidget);
+    progress.add(const UpdateProgress.installing());
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('اضغط «تثبيت» في الشاشة التالية'), findsOneWidget);
+    await progress.close();
+  });
+
+  testWidgets('download failure falls back to the release page button', (tester) async {
+    await tester.pumpWidget(wrap(UpdateBanner(
+      check: () async => const UpdateInfo('2.0.14', 'https://page', apkUrl: 'https://x/a.apk'),
+      install: (url) => Stream.value(const UpdateProgress.failed()),
+    )));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تحديث'));
+    await tester.pumpAndSettle();
+    expect(find.text('تعذّر التنزيل داخل التطبيق'), findsOneWidget);
+    expect(find.text('فتح صفحة التنزيل'), findsOneWidget);
   });
 
   testWidgets('links page adds valid links and explains invalid ones', (tester) async {
