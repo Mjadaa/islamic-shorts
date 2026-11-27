@@ -55,6 +55,7 @@ class ReelsPage extends StatefulWidget {
     this.onClipCounted,
     this.onEnded,
     this.onLongPress,
+    this.rate = 1.0,
   });
 
   final FeedIndex index;
@@ -75,6 +76,9 @@ class ReelsPage extends StatefulWidget {
   final Future<void> Function(ReelsPageState page)? onEnded;
 
   final void Function(ReelsPageState page, FeedItem item)? onLongPress;
+
+  /// Playback speed, re-applied to every clip (YouTube resets it per video).
+  final double rate;
 
   @override
   State<ReelsPage> createState() => ReelsPageState();
@@ -152,7 +156,9 @@ class ReelsPageState extends State<ReelsPage> {
     final item = _items[i];
     setState(() => _playing = false);
     if (item is ClipItem) {
-      widget.player.load(item.clip.id);
+      widget.player.load(item.clip.id).then((_) {
+        if (widget.rate != 1.0) widget.player.setRate(widget.rate);
+      });
     } else {
       widget.player.pause();
     }
@@ -187,6 +193,26 @@ class ReelsPageState extends State<ReelsPage> {
           if (mounted && _current == i) next();
         });
     }
+  }
+
+  ClipSource get source => _source;
+
+  /// Drops upcoming (not yet shown) items matching [test]; advances if the current one matches.
+  void removeUpcoming(bool Function(FeedItem item) test) {
+    final currentMatches = _current < _items.length && test(_items[_current]);
+    setState(() {
+      for (var i = _items.length - 1; i > _current; i--) {
+        if (test(_items[i])) _items.removeAt(i);
+      }
+    });
+    if (_items.length - _current < 4) _loadMore();
+    if (currentMatches) next();
+  }
+
+  /// Puts [clip] right after the current page and moves to it (search results).
+  void playNext(Clip clip) {
+    setState(() => _items.insert(_current + 1, ClipItem(clip)));
+    next();
   }
 
   /// Moves to the next page (used for errors, "next" end behavior, hidden clips).

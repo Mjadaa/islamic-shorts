@@ -22,6 +22,11 @@ abstract interface class ReelsStore {
   Future<bool> isSaved(String key);
   Future<void> hideClip(String id);
   Future<void> hideChannel(String channelId);
+  Future<void> unhideChannel(String channelId);
+  Future<Set<String>> seenIds();
+  Future<void> clearSeen();
+  Future<Set<String>> hiddenClips();
+  Future<Set<String>> hiddenChannels();
 }
 
 /// On-device data that must survive app updates: watch history, saved items,
@@ -63,6 +68,7 @@ class LocalStore implements ReelsStore {
   }
 
   // ---- watch history ----
+  @override
   Future<Set<String>> seenIds() async =>
       {for (final r in await _db.rawQuery('SELECT key FROM seen')) r['key'] as String};
 
@@ -78,6 +84,7 @@ class LocalStore implements ReelsStore {
     await b.commit(noResult: true);
   }
 
+  @override
   Future<void> clearSeen() => _db.delete('seen');
 
   // ---- saved ----
@@ -121,8 +128,11 @@ class LocalStore implements ReelsStore {
   Future<void> hideClip(String id) => _hide(id, 'clip');
   @override
   Future<void> hideChannel(String channelId) => _hide(channelId, 'channel');
+  @override
   Future<void> unhideChannel(String channelId) => _db.delete('hidden', where: 'key = ?', whereArgs: ['channel:$channelId']);
+  @override
   Future<Set<String>> hiddenClips() => _hidden('clip');
+  @override
   Future<Set<String>> hiddenChannels() => _hidden('channel');
 
   // ---- daily counter ----

@@ -58,6 +58,16 @@ class FakeStore implements ReelsStore {
   Future<void> hideClip(String id) async => hiddenClipIds.add(id);
   @override
   Future<void> hideChannel(String channelId) async => hiddenChannelIds.add(channelId);
+  @override
+  Future<void> unhideChannel(String channelId) async => hiddenChannelIds.remove(channelId);
+  @override
+  Future<Set<String>> seenIds() async => {...seen};
+  @override
+  Future<void> clearSeen() async => seen.clear();
+  @override
+  Future<Set<String>> hiddenClips() async => {...hiddenClipIds};
+  @override
+  Future<Set<String>> hiddenChannels() async => {...hiddenChannelIds};
 }
 
 class ListFeed implements ClipFeed {

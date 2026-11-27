@@ -15,10 +15,11 @@ class ClipSource {
     required this.index,
     required this.filters,
     required this.seen,
-    required this.hiddenClips,
+    required Set<String> hiddenClips,
     required Set<String> hiddenChannelIds,
     Random? random,
   })  : _random = random ?? Random(),
+        _hiddenClips = {...hiddenClips},
         _hiddenChannels = {
           for (var i = 0; i < index.channels.length; i++)
             if (hiddenChannelIds.contains(index.channels[i].id)) i,
@@ -30,7 +31,7 @@ class ClipSource {
 
   /// Shared with the caller, which adds to it as clips are watched.
   final Set<String> seen;
-  final Set<String> hiddenClips;
+  final Set<String> _hiddenClips;
   final Set<int> _hiddenChannels;
   final Random _random;
 
@@ -42,12 +43,21 @@ class ClipSource {
 
   bool get exhausted => _exhausted;
 
+  /// Stop offering a channel's clips from now on (already-buffered ones included).
+  void hideChannel(String channelId) {
+    for (var i = 0; i < index.channels.length; i++) {
+      if (index.channels[i].id == channelId) _hiddenChannels.add(i);
+    }
+  }
+
+  void hideClip(String id) => _hiddenClips.add(id);
+
   bool _matches(Clip c) {
     if (c.channel >= index.channels.length || _hiddenChannels.contains(c.channel)) return false;
     final scholar = index.channels[c.channel].scholar;
     if (filters.scholars.isNotEmpty && !filters.scholars.contains(scholar)) return false;
     if (filters.topics.isNotEmpty && !c.topics.any(filters.topics.contains)) return false;
-    return !seen.contains(c.id) && !hiddenClips.contains(c.id) && !_queued.contains(c.id);
+    return !seen.contains(c.id) && !_hiddenClips.contains(c.id) && !_queued.contains(c.id);
   }
 
   int _weight(ShardMeta s) {
