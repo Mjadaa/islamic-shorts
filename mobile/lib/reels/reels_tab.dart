@@ -59,7 +59,7 @@ class ReelsTabState extends State<ReelsTab> {
 
   final _page = GlobalKey<ReelsPageState>();
   late ReelsSettings _settings = ReelsSettings.load(widget.prefs);
-  late ReelFilters _filters = FiltersRepo(widget.prefs).load();
+  late ReelFilters _filters = FiltersRepo(widget.prefs).load(widget.index);
   late double _rate = _settings.defaultRate;
   late final ClipSearch _search = ClipSearch(widget.feed, widget.index);
   Set<String>? _seen;
@@ -95,7 +95,7 @@ class ReelsTabState extends State<ReelsTab> {
   Future<void> _openFilters() async {
     final f = await showFilterSheet(context, widget.index, _filters);
     if (f == null) return;
-    await FiltersRepo(widget.prefs).save(f);
+    await FiltersRepo(widget.prefs).save(f, widget.index);
     setState(() => _filters = f);
     await _page.currentState?.restart();
   }
