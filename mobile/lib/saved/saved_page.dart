@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../app/theme.dart';
 import '../content/content_api.dart';
+import '../library/fatwa_sites.dart';
 import '../library/readers.dart';
 import '../feed/models.dart';
 import '../links/parse_link.dart';
@@ -18,6 +19,7 @@ const savedKindNames = {
   'audio': 'صوتيات',
   'dhikr': 'أذكار',
   'tadabbur': 'تدبّر',
+  'web': 'فتاوى المواقع',
 };
 
 /// Everything the user saved, newest first, filterable by kind. Swipe to remove.
@@ -60,6 +62,8 @@ class SavedPageState extends State<SavedPage> {
       case 'clip':
         widget.onOpenClip?.call(_clipOf(i));
         return;
+      case 'web':
+        page = WebPage(url: i.data['url'] as String);
       case 'hadith':
         page = HadithPage(hadith: Hadith.fromJson(i.data));
       case 'poster' || 'fatwa' || 'articles' || 'article' || 'khotba' || 'khotab' || 'audios' || 'audio':
@@ -86,6 +90,7 @@ class SavedPageState extends State<SavedPage> {
     }
     if (i.kind == 'link') return platformNames[i.data['platform']] ?? '';
     if (i.data['author'] is String) return i.data['author'] as String;
+    if (i.data['site'] is String) return i.data['site'] as String;
     return savedKindNames[i.kind] ?? '';
   }
 

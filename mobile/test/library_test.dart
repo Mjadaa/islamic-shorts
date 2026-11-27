@@ -62,7 +62,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(wrap(LibraryPage(content: api(cache), store: FakeStore())));
     await settle(tester, find.text('الأحاديث'));
-    for (final t in ['الأحاديث', 'حصن المسلم', 'القرآن الكريم', 'الفتاوى', 'المقالات', 'الخطب', 'المحاضرات الصوتية', 'البوسترات', 'عن التطبيق والمصادر']) {
+    for (final t in ['الأحاديث', 'حصن المسلم', 'القرآن الكريم', 'الفتاوى', 'المقالات', 'الخطب', 'المحاضرات الصوتية', 'البوسترات', 'فتاوى المواقع', 'عن التطبيق والمصادر']) {
       expect(find.text(t), findsOneWidget, reason: t);
     }
     await tester.tap(find.text('المقالات'));

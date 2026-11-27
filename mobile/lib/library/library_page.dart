@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../app/theme.dart';
 import '../content/content_api.dart';
 import '../store/local_store.dart';
+import 'fatwa_sites.dart';
 import 'readers.dart';
 
 const ihSections = [
@@ -66,6 +67,7 @@ class _LibraryPageState extends State<LibraryPage> {
                 () => _go(_HadithCategories(content: widget.content, store: widget.store, categories: m.hadithCategories))),
             _tile('حصن المسلم', 'أذكار اليوم والليلة', Icons.shield_moon_outlined, () => _go(_HisnChapters(content: widget.content, store: widget.store))),
             _tile('القرآن الكريم', 'مع التفسير ووقفات التدبّر', Icons.auto_stories_outlined, () => _go(_SurahList(content: widget.content, store: widget.store))),
+            _tile('فتاوى المواقع', 'إسلام ويب والإسلام سؤال وجواب، مع البحث', Icons.travel_explore, () => _go(FatwaSitesPage(store: widget.store))),
             for (final (type, title, icon) in ihSections)
               _tile(title, '${m.islamhouse[type]?.count ?? 0} مادة', icon,
                   () => _go(_IhList(content: widget.content, store: widget.store, title: title, type: type, shards: m.islamhouse[type]?.shards ?? const []))),
