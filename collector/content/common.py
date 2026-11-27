@@ -61,7 +61,16 @@ def save_lines(path, mapping):
     path.write_text("{\n" + ",\n".join(lines) + "\n}\n", encoding="utf-8")
 
 
-_ARABIC_DIACRITICS = re.compile(r"[ؐ-ًؚ-ٰٟۖ-ۭـ]")
+def save_list(path, items):
+    """Write a JSON array with one item per line."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    body = ",\n".join(json.dumps(i, ensure_ascii=False) for i in items)
+    path.write_text("[\n" + body + "\n]\n", encoding="utf-8")
+
+
+# Arabic diacritics (harakat, Quranic marks) and tatweel
+_ARABIC_DIACRITICS = re.compile("[ؐ-ًؚ-ٰٟۖ-ۭـ]")
 _NON_WORD = re.compile(r"[^\w]+")
 _HASHTAG = re.compile(r"#\S+")
 
