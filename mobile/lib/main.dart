@@ -124,13 +124,3 @@ class _IslamicShortsAppState extends State<IslamicShortsApp> {
     );
   }
 }
-
-class _Soon extends StatelessWidget {
-  const _Soon(this.title);
-  final String title;
-
-  @override
-  Widget build(BuildContext context) => Center(
-        child: Text('$title — قريبًا', style: Theme.of(context).textTheme.titleLarge),
-      );
-}

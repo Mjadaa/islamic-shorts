@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../app/theme.dart';
+import '../content/content_api.dart';
+import '../library/readers.dart';
 import '../feed/models.dart';
 import '../links/parse_link.dart';
 import '../store/local_store.dart';
@@ -15,6 +17,7 @@ const savedKindNames = {
   'khotba': 'خطب',
   'audio': 'صوتيات',
   'dhikr': 'أذكار',
+  'tadabbur': 'تدبّر',
 };
 
 /// Everything the user saved, newest first, filterable by kind. Swipe to remove.
@@ -51,6 +54,29 @@ class SavedPageState extends State<SavedPage> {
         title: i.data['title'] as String? ?? '',
       );
 
+  void _open(SavedItem i) {
+    Widget? page;
+    switch (i.kind) {
+      case 'clip':
+        widget.onOpenClip?.call(_clipOf(i));
+        return;
+      case 'hadith':
+        page = HadithPage(hadith: Hadith.fromJson(i.data));
+      case 'poster' || 'fatwa' || 'articles' || 'article' || 'khotba' || 'khotab' || 'audios' || 'audio':
+        page = IhItemPage(item: IhItem.fromJson(i.data));
+      case 'dhikr' || 'tadabbur':
+        page = Scaffold(
+          appBar: AppBar(title: Text(i.data['title'] as String? ?? ''), backgroundColor: AppColors.ink),
+          body: SelectionArea(
+            child: ListView(padding: const EdgeInsets.all(20), children: [
+              Text(i.data['text'] as String? ?? '', style: i.kind == 'dhikr' ? sacredText : noteText),
+            ]),
+          ),
+        );
+    }
+    if (page != null) Navigator.push(context, MaterialPageRoute(builder: (_) => page!));
+  }
+
   String _subtitle(SavedItem i) {
     if (i.kind == 'clip') {
       final c = _clipOf(i);
@@ -59,6 +85,7 @@ class SavedPageState extends State<SavedPage> {
       return 'يوتيوب';
     }
     if (i.kind == 'link') return platformNames[i.data['platform']] ?? '';
+    if (i.data['author'] is String) return i.data['author'] as String;
     return savedKindNames[i.kind] ?? '';
   }
 
@@ -119,7 +146,7 @@ class SavedPageState extends State<SavedPage> {
                         child: ListTile(
                           title: Text(_title(i), maxLines: 2, overflow: TextOverflow.ellipsis),
                           subtitle: Text(_subtitle(i), style: const TextStyle(fontFamily: AppText.naskh, color: AppColors.brass)),
-                          onTap: i.kind == 'clip' ? () => widget.onOpenClip?.call(_clipOf(i)) : null,
+                          onTap: () => _open(i),
                         ),
                       );
                     },

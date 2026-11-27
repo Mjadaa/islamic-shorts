@@ -38,6 +38,27 @@ void main() {
     expect(find.text('لا توجد عناصر محفوظة بعد. انقر مرتين على أي مقطع لحفظه.'), findsOneWidget);
   });
 
+  testWidgets('saved hadith and fatwa open from their snapshot', (tester) async {
+    final store = FakeStore();
+    await store.save(SavedItem(key: 'hadith:7', kind: 'hadith', at: DateTime(2026), data: {
+      'id': 7, 'title': 'إنما الأعمال بالنيات', 'text': 'نص الحديث', 'attribution': 'متفق عليه', 'grade': 'صحيح',
+      'explanation': 'الشرح', 'hints': ['فائدة'], 'categories': [1], 'url': 'https://x',
+    }));
+    await store.save(SavedItem(key: 'fatwa:9', kind: 'fatwa', at: DateTime(2026, 1, 2), data: {
+      'id': 9, 'type': 'fatwa', 'title': 'حكم كذا', 'description': '', 'html': '<p>الجواب</p>', 'author': 'ابن باز', 'url': 'https://y', 'attachments': [],
+    }));
+    await tester.pumpWidget(wrap(SavedPage(store: store, index: oneShardIndex(1))));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('إنما الأعمال بالنيات'));
+    await tester.pumpAndSettle();
+    expect(find.text('نص الحديث'), findsOneWidget);
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حكم كذا'));
+    await tester.pumpAndSettle();
+    expect(find.text('الجواب'), findsOneWidget);
+  });
+
   testWidgets('update banner shows only for a newer release', (tester) async {
     await tester.pumpWidget(wrap(UpdateBanner(check: () async => const UpdateInfo('2.0.14', 'https://x'))));
     await tester.pumpAndSettle();
