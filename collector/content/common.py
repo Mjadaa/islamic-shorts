@@ -17,6 +17,10 @@ class BudgetSpent(Exception):
     """This run's request budget is used up; the next run continues."""
 
 
+# Errors that should skip one item (bad page, odd payload) without stopping a source
+ITEM_ERRORS = (NetworkError, ValueError, KeyError, TypeError, AttributeError)
+
+
 def _urlopen(url):
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=30) as resp:

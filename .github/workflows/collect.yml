@@ -32,6 +32,7 @@ jobs:
           python-version: "3.12"
 
       - name: Test collector
+        id: tests
         run: python -m unittest discover -s collector/tests -t .
 
       - name: Collect new videos
@@ -44,7 +45,7 @@ jobs:
       # Hadith, IslamHouse, Hisn al-Muslim, Quran/tadabbur. Independent of the
       # YouTube quota; first sync is spread over several days by the request cap.
       - name: Sync content
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.tests.outcome == 'success' }}
         env:
           PYTHONUNBUFFERED: "1"
           CONTENT_MAX_REQUESTS: "3000"
@@ -53,7 +54,7 @@ jobs:
       # Runs even if collecting failed half-way: the collector saves its progress
       # before exiting, and that progress must not be thrown away.
       - name: Commit collected data
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.tests.outcome == 'success' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -67,17 +68,17 @@ jobs:
           fi
 
       - name: Build feed
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.tests.outcome == 'success' }}
         run: python -m collector.build_site
 
       - uses: actions/configure-pages@v5
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.tests.outcome == 'success' }}
 
       - uses: actions/upload-pages-artifact@v3
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.tests.outcome == 'success' }}
         with:
           path: site
 
       - id: deploy
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.tests.outcome == 'success' }}
         uses: actions/deploy-pages@v4

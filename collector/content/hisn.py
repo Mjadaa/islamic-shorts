@@ -2,7 +2,7 @@
 from pathlib import Path
 
 from ..collect import load_json
-from .common import save_list
+from .common import ITEM_ERRORS, save_list
 
 INDEX = "https://www.hisnmuslim.com/api/ar/husn_ar.json"
 
@@ -29,7 +29,11 @@ def sync(get, data_dir, log=print):
         for c in chapters:
             if c["items"]:
                 continue
-            data = get(c["text_url"])
+            try:
+                data = get(c["text_url"])
+            except ITEM_ERRORS as e:
+                log(f"  hisn: skipped chapter {c['id']}: {e}")
+                continue
             c["items"] = [{"id": i["ID"], "text": i.get("ARABIC_TEXT", ""), "repeat": int(i.get("REPEAT") or 1),
                            "audio": _https(i.get("AUDIO"))}
                           for i in next(iter(data.values()), [])]

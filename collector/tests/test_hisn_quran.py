@@ -49,6 +49,20 @@ class HisnTests(Base):
         self.assertEqual(self.requests, [])  # complete: nothing to fetch
 
 
+class HisnBadChapterTests(Base):
+    def test_bad_chapter_skipped(self):
+        pages = dict(HisnTests.PAGES)
+        del pages["https://www.hisnmuslim.com/api/ar/1.json"]
+
+        def opener(url):
+            self.requests.append(url)
+            return json.dumps(pages[url]).encode() if url in pages else b"<html>"
+
+        hisn.sync(Fetcher(100, delay=0, opener=opener), self.data, log=lambda *_: None)
+        chapters = load_json(self.data / "content" / "hisn.json", [])
+        self.assertEqual([len(c["items"]) for c in chapters], [0, 1])
+
+
 class QuranTests(Base):
     def pages(self):
         p = {quran.QURAN_URL: {"data": {"surahs": [

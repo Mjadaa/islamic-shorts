@@ -5,7 +5,7 @@ import ast
 from pathlib import Path
 
 from ..collect import load_json
-from .common import save_lines, save_list
+from .common import ITEM_ERRORS, save_lines, save_list
 
 BASE = "https://hadeethenc.com/api/v1/"
 PER_PAGE = 100
@@ -52,7 +52,7 @@ def sync(get, data_dir, log=print):
     out = Path(data_dir) / "content" / "hadith"
     db_path = out / "hadiths.json"
     db = load_json(db_path, {})
-    stats = {"listed": 0, "fetched": 0, "stored": len(db)}
+    stats = {"listed": 0, "fetched": 0, "failed": 0, "stored": len(db)}
 
     cats = [
         {"id": int(c["id"]), "title": c["title"],
@@ -79,11 +79,15 @@ def sync(get, data_dir, log=print):
                 merged = sorted(set(db[hid]["categories"]) | roots)
                 db[hid]["categories"] = merged
                 continue
-            db[hid] = _record(get(one_url(hid)), roots)
-            stats["fetched"] += 1
+            try:
+                db[hid] = _record(get(one_url(hid)), roots)
+                stats["fetched"] += 1
+            except ITEM_ERRORS as e:  # one broken hadith page must not block the rest
+                stats["failed"] += 1
+                log(f"  hadeethenc: skipped {hid}: {e}")
     finally:
         save_lines(db_path, db)
         stats["stored"] = len(db)
-        log(f"  hadeethenc: {stats['listed']} listed, {stats['fetched']} fetched, {stats['stored']} stored")
+        log(f"  hadeethenc: {stats['listed']} listed, {stats['fetched']} fetched, {stats['failed']} failed, {stats['stored']} stored")
     return stats
 

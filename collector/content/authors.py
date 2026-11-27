@@ -21,8 +21,43 @@ SEED_SCHOLARS = [
     "وليد بن راشد السعيدان",
     "سمير مصطفى",
 ]
-_SEEDS = [normalize_ar(s) for s in SEED_SCHOLARS]
+SHORT_FORMS = ["ابن باز", "ابن عثيمين"]  # common names that unambiguously mean one of the nine
+_TITLES = {"الشيخ", "شيخ", "العلامه", "الامام", "سماحه", "فضيله", "معالي", "الدكتور", "دكتور", "د",
+           "الاستاذ", "المحدث", "الفقيه"}
 _ORDER = {"approved": 0, "proposed": 1, "rejected": 2}
+
+
+def _words(name):
+    """Normalized name words without leading honorifics; a leading 'ال' is ignored for comparison."""
+    words = normalize_ar(name).split()
+    while words and words[0] in _TITLES:
+        words.pop(0)
+    return [w[2:] if w.startswith("ال") and len(w) > 4 else w for w in words]
+
+
+def _subsequence(short, long):
+    it = iter(long)
+    return all(w in it for w in short)
+
+
+_SEED_WORDS = [_words(s) for s in SEED_SCHOLARS]
+_SHORT_WORDS = [_words(s) for s in SHORT_FORMS]
+
+
+def is_seed_scholar(name):
+    """True when `name` is one of the nine approved scholars written another way.
+
+    Same first and last name word, and one name's words appear in order inside the
+    other's: «عبد العزيز بن باز» and «صالح بن عبد الله بن حمد العصيمي» match, while
+    relatives such as «عبد الرحمن بن عبد العزيز بن باز» or «عبد الله بن مصطفى العدوي» don't.
+    """
+    n = _words(name)
+    if not n:
+        return False
+    if n in _SHORT_WORDS:
+        return True
+    return any(n[0] == s[0] and n[-1] == s[-1] and (_subsequence(n, s) or _subsequence(s, n))
+               for s in _SEED_WORDS)
 
 
 class Authors:
@@ -56,8 +91,7 @@ class Authors:
             entry = self.by_id.get(p["id"])
             if entry is None:
                 name = p.get("title", "")
-                norm = normalize_ar(name)
-                status = "approved" if any(seed in norm for seed in _SEEDS) else "proposed"
+                status = "approved" if is_seed_scholar(name) else "proposed"
                 entry = self.by_id[p["id"]] = {"id": p["id"], "name": name, "status": status, "count": 0}
             entry["count"] += 1
 

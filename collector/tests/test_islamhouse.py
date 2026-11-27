@@ -78,6 +78,55 @@ class IslamHouseTests(unittest.TestCase):
         self.assertEqual(self.requests, [IH.list_url("poster", 2)])
         self.assertEqual(len(self.stored()), 3)
 
+    def test_error_page_does_not_end_first_sync(self):
+        pages = self.pages()
+        pages[IH.list_url("poster", 2)] = {"error": "Error: There is no Data"}
+
+        def opener(url):
+            return json.dumps(pages[url]).encode()
+
+        authors = Authors.load(self.authors_path)
+        with self.assertRaises(ValueError):
+            IH.sync(Fetcher(100, delay=0, opener=opener), self.data, authors, log=lambda *_: None, types=("poster",))
+        state = load_json(self.data / "content" / "islamhouse" / "_state.json", {})
+        self.assertEqual(state["poster"]["complete"], False)
+        self.assertEqual(state["poster"]["next_page"], 2)
+
+    def test_failing_item_is_skipped(self):
+        pages = self.pages()
+        del pages[f"{IH.BASE}get-item/2/ar/json"]  # opener raises KeyError → simulate with HTML below
+
+        def opener(url):
+            if url not in pages:
+                return b"<!DOCTYPE html>"
+            return json.dumps(pages[url]).encode()
+
+        authors = Authors.load(self.authors_path)
+        IH.sync(Fetcher(100, delay=0, opener=opener), self.data, authors, log=lambda *_: None, types=("poster",))
+        self.assertEqual(sorted(self.stored()), ["1", "3"])
+
+    def test_weekly_full_relist(self):
+        import datetime as dt
+        day0 = dt.date(2026, 11, 27)
+        self.run_sync_on(day0)
+        self.requests.clear()
+        self.run_sync_on(day0 + dt.timedelta(days=3))
+        self.assertEqual(self.requests, [IH.list_url("poster", 1)])  # quick check only
+        self.requests.clear()
+        self.run_sync_on(day0 + dt.timedelta(days=8))
+        self.assertEqual(self.requests, [IH.list_url("poster", 1), IH.list_url("poster", 2)])  # full re-list
+
+    def run_sync_on(self, today):
+        pages = self.pages()
+
+        def opener(url):
+            self.requests.append(url)
+            return json.dumps(pages[url]).encode()
+
+        authors = Authors.load(self.authors_path)
+        IH.sync(Fetcher(100, delay=0, opener=opener), self.data, authors, log=lambda *_: None,
+                types=("poster",), today=today)
+
     def test_after_complete_reads_until_page_without_new_ids(self):
         self.run_sync()
         self.listing = [[row(4), row(1), row(2)], [row(3, prepared_by=ORG)]]

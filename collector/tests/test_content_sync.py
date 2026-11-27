@@ -35,6 +35,13 @@ class SyncTests(unittest.TestCase):
         saved = json.loads((self.root / "authors.json").read_text(encoding="utf-8"))
         self.assertEqual(saved["authors"][0]["id"], 1)
 
+    def test_wrong_shape_payload_is_isolated(self):
+        sources = [self.src("quran"), self.src("hisn", AttributeError("'NoneType' object has no attribute 'get'")),
+                   self.src("hadeethenc"), self.src("islamhouse")]
+        result = S.run(Fetcher(10, delay=0), self.root, log=lambda *_: None, sources=sources)
+        self.assertTrue(result["hisn"].startswith("error: AttributeError"))
+        self.assertEqual(result["islamhouse"], "ok")
+
     def test_budget_stops_later_sources_and_saves_authors(self):
         sources = [self.src("quran"), self.src("hisn"), self.src("hadeethenc", BudgetSpent("x")), self.src("islamhouse")]
         result = S.run(Fetcher(10, delay=0), self.root, log=lambda *_: None, sources=sources)

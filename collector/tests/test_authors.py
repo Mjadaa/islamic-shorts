@@ -36,6 +36,22 @@ class AuthorsTests(unittest.TestCase):
         self.assertEqual(self.status(4), "proposed")
         self.assertEqual(self.status(5), "proposed")
 
+    def test_real_islamhouse_names_and_short_forms_approved(self):
+        names = ["عبد العزيز بن باز", "صالح بن عبد الله بن حمد العصيمي", "الشيخ ابن باز",
+                 "ابن عثيمين", "محمد بن صالح بن عثيمين", "سماحة الشيخ عبد العزيز بن عبد الله بن باز",
+                 "د. مصطفى العدوي"]
+        for i, n in enumerate(names, start=100):
+            self.a.register(pb((i, n, "author")))
+            self.assertEqual(self.status(i), "approved", n)
+
+    def test_relatives_with_scholar_name_inside_are_proposed(self):
+        names = ["عبد الرحمن بن عبد العزيز بن عبد الله بن باز", "عبد الله بن مصطفى العدوي",
+                 "أحمد سمير مصطفى", "عبد الله بن صالح الفوزان", "محمد بن عبد الرزاق البدر",
+                 "صالح بن مقبل العصيمي"]
+        for i, n in enumerate(names, start=200):
+            self.a.register(pb((i, n, "author")))
+            self.assertEqual(self.status(i), "proposed", n)
+
     def test_only_main_author_counts(self):
         self.a.register(pb((1, "محمد بن صالح العثيمين", "author")))
         approved_after_translator = pb((9, "مترجم", "translator"), (1, "محمد بن صالح العثيمين", "author"))

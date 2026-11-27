@@ -35,8 +35,10 @@ def run(get, root, log=print, sources=None):
                 result[name] = "ok"
             except BudgetSpent:
                 result[name] = "budget"
-            except (NetworkError, ValueError, KeyError, TypeError) as e:
+            except (NetworkError, ValueError) as e:
                 result[name] = f"error: {e}"
+            except Exception as e:  # any other surprise in one source must not stop the rest
+                result[name] = f"error: {type(e).__name__}: {e}"
     finally:
         authors.save(authors_path)
     log("content sync: " + ", ".join(f"{k}={v}" for k, v in result.items()) + f" · {get.used} requests")

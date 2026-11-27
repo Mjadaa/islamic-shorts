@@ -60,6 +60,19 @@ class HadeethEncTests(unittest.TestCase):
         H.sync(self.fetcher(), self.data, log=lambda *_: None)
         self.assertFalse([u for u in self.requests if "hadeeths/one" in u])
 
+    def test_bad_item_is_skipped_not_stalling(self):
+        bad = H.one_url(2)
+
+        def opener(url):
+            self.requests.append(url)
+            if url == bad:
+                return b"<!DOCTYPE html><html>404</html>"
+            return json.dumps(self.pages[url]).encode()
+
+        stats = H.sync(Fetcher(1000, delay=0, opener=opener), self.data, log=lambda *_: None)
+        self.assertEqual(sorted(self.stored()), ["1", "3"])
+        self.assertEqual(stats["failed"], 1)
+
     def test_budget_resumes_next_run(self):
         # 1 categories + 2 list pages + 1 detail
         with self.assertRaises(BudgetSpent):

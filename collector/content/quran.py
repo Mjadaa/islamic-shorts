@@ -2,7 +2,7 @@
 Full tafsir books are not mirrored: the app reads them from the pinned CDN."""
 from pathlib import Path
 
-from .common import save_list
+from .common import ITEM_ERRORS, save_list
 
 QURAN_URL = "https://api.alquran.cloud/v1/quran/quran-uthmani"
 TAFSIR_CDN = "https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@311a038bf532fa84566ca1bb2cdbeb210da3d5ed/tafsir/"
@@ -33,7 +33,11 @@ def sync(get, data_dir, log=print):
         path = tdir / f"{n}.json"
         if path.exists():
             continue
-        rows = get(tadabbur_url(n))
+        try:
+            rows = get(tadabbur_url(n))
+        except ITEM_ERRORS as e:
+            log(f"  tadabbur: skipped surah {n}: {e}")
+            continue
         save_list(path, [{"ayah": int(r["ayah"]), "text": r.get("text", "")} for r in rows])
         fetched += 1
     log(f"  quran: {fetched} files fetched")
