@@ -12,29 +12,15 @@ title + same length), keeping the oldest upload.
 import hashlib
 import json
 import math
-import re
 import shutil
-import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
 
 from .collect import ROOT, load_json
+from .content.common import normalize_ar as normalize_title
 
 SHARD_SIZE = 3000
 FORMAT_VERSION = 1
-
-_ARABIC_DIACRITICS = re.compile(r"[ؐ-ًؚ-ٰٟۖ-ۭـ]")
-_NON_WORD = re.compile(r"[^\w]+")
-_HASHTAG = re.compile(r"#\S+")
-
-
-def normalize_title(title):
-    t = unicodedata.normalize("NFKC", title or "")
-    t = _HASHTAG.sub(" ", t)
-    t = _ARABIC_DIACRITICS.sub("", t)
-    t = t.translate(str.maketrans("أإآٱىة", "اااايه"))
-    t = _NON_WORD.sub(" ", t.lower())
-    return " ".join(t.split())
 
 
 def shard_of(video_id, n):
