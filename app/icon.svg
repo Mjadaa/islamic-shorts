@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <!-- Foreground only: a pointed mihrab arch with a play mark. Background colour is added by capacitor-assets. -->
-  <path d="M322 770 V480 C322 370 420 300 512 238 C604 300 702 370 702 480 V770 Z"
-        fill="none" stroke="#C8A35A" stroke-width="46" stroke-linejoin="round"/>
-  <path d="M462 452 L462 650 L622 551 Z" fill="#F1EBDD" stroke="#F1EBDD" stroke-width="18" stroke-linejoin="round"/>
-</svg>
