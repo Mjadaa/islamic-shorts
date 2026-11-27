@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:islamic_shorts/feed/feed_api.dart';
-import 'package:islamic_shorts/feed/models.dart';
 
 const base = 'https://example.test/v1/';
 

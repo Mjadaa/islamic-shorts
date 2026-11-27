@@ -12,9 +12,21 @@ class SavedItem {
   final DateTime at;
 }
 
+/// The part of the local store the reels feed uses (faked in widget tests).
+abstract interface class ReelsStore {
+  Future<void> markSeen(String key);
+  Future<int> bumpToday();
+  Future<int> todayCount();
+  Future<void> save(SavedItem item);
+  Future<void> unsave(String key);
+  Future<bool> isSaved(String key);
+  Future<void> hideClip(String id);
+  Future<void> hideChannel(String channelId);
+}
+
 /// On-device data that must survive app updates: watch history, saved items,
 /// hidden clips/channels and the daily clip counter.
-class LocalStore {
+class LocalStore implements ReelsStore {
   LocalStore._(this._db, this._clock);
 
   final Database _db;
@@ -54,6 +66,7 @@ class LocalStore {
   Future<Set<String>> seenIds() async =>
       {for (final r in await _db.rawQuery('SELECT key FROM seen')) r['key'] as String};
 
+  @override
   Future<void> markSeen(String key) => _db.rawInsert('INSERT OR IGNORE INTO seen(key, at) VALUES(?, ?)', [key, _now]);
 
   Future<void> markSeenBatch(Iterable<String> keys) async {
@@ -68,14 +81,17 @@ class LocalStore {
   Future<void> clearSeen() => _db.delete('seen');
 
   // ---- saved ----
+  @override
   Future<void> save(SavedItem item) => _db.insert(
         'saved',
         {'key': item.key, 'kind': item.kind, 'data': jsonEncode(item.data), 'at': item.at.millisecondsSinceEpoch},
         conflictAlgorithm: ConflictAlgorithm.replace,
       );
 
+  @override
   Future<void> unsave(String key) => _db.delete('saved', where: 'key = ?', whereArgs: [key]);
 
+  @override
   Future<bool> isSaved(String key) async =>
       (await _db.query('saved', columns: ['key'], where: 'key = ?', whereArgs: [key], limit: 1)).isNotEmpty;
 
@@ -101,18 +117,22 @@ class LocalStore {
           (r['key'] as String).substring(type.length + 1),
       };
 
+  @override
   Future<void> hideClip(String id) => _hide(id, 'clip');
+  @override
   Future<void> hideChannel(String channelId) => _hide(channelId, 'channel');
   Future<void> unhideChannel(String channelId) => _db.delete('hidden', where: 'key = ?', whereArgs: ['channel:$channelId']);
   Future<Set<String>> hiddenClips() => _hidden('clip');
   Future<Set<String>> hiddenChannels() => _hidden('channel');
 
   // ---- daily counter ----
+  @override
   Future<int> todayCount() async {
     final r = await _db.query('daily', columns: ['count'], where: 'day = ?', whereArgs: [_today]);
     return r.isEmpty ? 0 : r.first['count'] as int;
   }
 
+  @override
   Future<int> bumpToday() async {
     final day = _today;
     await _db.rawInsert('INSERT INTO daily(day, count) VALUES(?, 1) ON CONFLICT(day) DO UPDATE SET count = count + 1', [day]);
