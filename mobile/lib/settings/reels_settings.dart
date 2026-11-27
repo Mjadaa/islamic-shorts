@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../app/theme.dart';
 import '../feed/models.dart';
+import '../links/links_page.dart';
 import '../store/local_store.dart';
 
 const reelRates = [1.0, 1.25, 1.5];
@@ -153,6 +154,15 @@ class _ReelsSettingsPageState extends State<ReelsSettingsPage> {
                 ),
               ),
             const Divider(),
+            ListTile(
+              title: const Text('روابط تيك توك وإنستغرام'),
+              subtitle: const Text('أضف روابط مقاطع لتظهر بين المقاطع'),
+              trailing: const Icon(Icons.chevron_left),
+              onTap: () async {
+                await Navigator.push(context, MaterialPageRoute(builder: (_) => LinksPage(prefs: widget.prefs)));
+                _restart = true;
+              },
+            ),
             ListTile(
               title: const Text('مسح سجل المشاهدة', style: TextStyle(color: AppColors.danger)),
               onTap: _clearHistory,

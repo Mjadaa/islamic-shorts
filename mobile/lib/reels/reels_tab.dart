@@ -50,10 +50,13 @@ class ReelsTab extends StatefulWidget {
   final VoidCallback? onLeave;
 
   @override
-  State<ReelsTab> createState() => _ReelsTabState();
+  State<ReelsTab> createState() => ReelsTabState();
 }
 
-class _ReelsTabState extends State<ReelsTab> {
+class ReelsTabState extends State<ReelsTab> {
+  /// Plays [clip] next (from search or the Saved tab).
+  void playClip(Clip clip) => _page.currentState?.playNext(clip);
+
   final _page = GlobalKey<ReelsPageState>();
   late ReelsSettings _settings = ReelsSettings.load(widget.prefs);
   late ReelFilters _filters = FiltersRepo(widget.prefs).load();

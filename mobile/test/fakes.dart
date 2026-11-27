@@ -35,7 +35,8 @@ class FakeClipPlayer implements ClipPlayer {
   void dispose() {}
 }
 
-class FakeStore implements ReelsStore {
+class FakeStore implements ReelsStore, SavedStore {
+  final items = <String, SavedItem>{};
   final seen = <String>{};
   final savedKeys = <String>{};
   final hiddenClipIds = <String>{};
@@ -49,9 +50,15 @@ class FakeStore implements ReelsStore {
   @override
   Future<int> todayCount() async => today;
   @override
-  Future<void> save(SavedItem item) async => savedKeys.add(item.key);
+  Future<void> save(SavedItem item) async {
+    savedKeys.add(item.key);
+    items[item.key] = item;
+  }
   @override
-  Future<void> unsave(String key) async => savedKeys.remove(key);
+  Future<void> unsave(String key) async {
+    savedKeys.remove(key);
+    items.remove(key);
+  }
   @override
   Future<bool> isSaved(String key) async => savedKeys.contains(key);
   @override
@@ -68,6 +75,9 @@ class FakeStore implements ReelsStore {
   Future<Set<String>> hiddenClips() async => {...hiddenClipIds};
   @override
   Future<Set<String>> hiddenChannels() async => {...hiddenChannelIds};
+  @override
+  Future<List<SavedItem>> saved({String? kind}) async =>
+      [for (final i in items.values) if (kind == null || i.kind == kind) i];
 }
 
 class ListFeed implements ClipFeed {

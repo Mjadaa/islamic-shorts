@@ -29,9 +29,15 @@ abstract interface class ReelsStore {
   Future<Set<String>> hiddenChannels();
 }
 
+/// Saved items list (faked in widget tests).
+abstract interface class SavedStore {
+  Future<List<SavedItem>> saved({String? kind});
+  Future<void> unsave(String key);
+}
+
 /// On-device data that must survive app updates: watch history, saved items,
 /// hidden clips/channels and the daily clip counter.
-class LocalStore implements ReelsStore {
+class LocalStore implements ReelsStore, SavedStore {
   LocalStore._(this._db, this._clock);
 
   final Database _db;
@@ -102,6 +108,7 @@ class LocalStore implements ReelsStore {
   Future<bool> isSaved(String key) async =>
       (await _db.query('saved', columns: ['key'], where: 'key = ?', whereArgs: [key], limit: 1)).isNotEmpty;
 
+  @override
   Future<List<SavedItem>> saved({String? kind}) async {
     final rows = await _db.query('saved',
         where: kind == null ? null : 'kind = ?', whereArgs: kind == null ? null : [kind], orderBy: 'at DESC');
