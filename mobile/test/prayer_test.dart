@@ -77,4 +77,17 @@ void main() {
       expect(await repo.next(DateTime.utc(2026, 11, 27), ramallah), isNull);
     });
   });
+
+  test('a corrupted month file is refetched, not stuck forever', () async {
+    final dir = Directory.systemTemp.createTempSync('prayer-corrupt');
+    final repo = PrayerRepo(Aladhan(client()), dir);
+    await repo.ensureCached(DateTime.utc(2026, 11, 27), ramallah);
+    for (final f in dir.listSync().whereType<File>()) {
+      f.writeAsStringSync('{"code":200,"data":[{"timi'); // cut off mid-write
+    }
+    final again = PrayerRepo(Aladhan(client()), dir);
+    await again.ensureCached(DateTime.utc(2026, 11, 27), ramallah);
+    expect((await again.day(DateTime(2026, 11, 27), ramallah))!.times[Prayer.fajr], DateTime.utc(2026, 11, 27, 2, 52));
+    dir.deleteSync(recursive: true);
+  });
 }

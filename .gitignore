@@ -4,3 +4,4 @@ __pycache__/
 .env
 .secrets/
 node_modules/
+mobile/android/build/

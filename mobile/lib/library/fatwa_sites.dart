@@ -34,7 +34,7 @@ FatwaSite? siteOf(Uri u) {
 }
 
 /// Only these two sites open inside the app; any other link opens in the phone's browser.
-bool isFatwaSite(Uri u) => (u.scheme == 'https' || u.scheme == 'http') && siteOf(u) != null;
+bool isFatwaSite(Uri u) => u.scheme == 'https' && siteOf(u) != null;
 
 String webSaveKey(String url) => 'web:$url';
 Map<String, dynamic> webSaveData(String url, String title) =>
@@ -104,7 +104,10 @@ class _WebPageState extends State<WebPage> {
       onNavigationRequest: (r) {
         final u = Uri.tryParse(r.url);
         if (u != null && isFatwaSite(u)) return NavigationDecision.navigate;
-        if (u != null && r.isMainFrame) launchUrl(u, mode: LaunchMode.externalApplication);
+        // other sites open in the phone's browser; app links (intent:, market:, tel:…) are dropped
+        if (u != null && r.isMainFrame && (u.scheme == 'https' || u.scheme == 'http')) {
+          launchUrl(u, mode: LaunchMode.externalApplication);
+        }
         return NavigationDecision.prevent;
       },
     ))

@@ -28,8 +28,9 @@ Map<String, String> routes() {
   return r;
 }
 
-ContentApi api(Directory cache, {bool offline = false}) {
+ContentApi api(Directory cache, {bool offline = false, bool hadithDown = false}) {
   final r = routes();
+  if (hadithDown) r.removeWhere((k, _) => k.startsWith('hadith/'));
   return ContentApi(
     base: base,
     cacheDir: cache,
@@ -96,5 +97,14 @@ void main() {
     expect(azkarFor(DateTime(2026, 11, 27, 13), day), isNull);
     expect(azkarFor(DateTime(2026, 11, 27, 8), null), AzkarTime.morning);
     expect(azkarFor(DateTime(2026, 11, 27, 22), null), isNull);
+  });
+
+  test('a category that fails to load is not locked in for the day', () async {
+    final seen = <String>{};
+    final day = DateTime(2026, 11, 27, 9);
+    final first = await TodayPicker(prefs, seen, clock: () => day).pick(api(cache, hadithDown: true));
+    expect(first.hadith, isNull);
+    final retry = await TodayPicker(prefs, seen, clock: () => day.add(const Duration(minutes: 5))).pick(api(cache));
+    expect(retry.hadith, isNotNull);
   });
 }

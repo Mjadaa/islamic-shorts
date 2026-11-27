@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -59,5 +60,12 @@ void main() {
   test('offline with nothing cached → ContentUnavailable', () async {
     final offline = ContentApi(base: base, client: client(offline: true), cacheDir: cache);
     expect(offline.manifest(), throwsA(isA<ContentUnavailable>()));
+  });
+
+  test('cached content is served at once, without waiting for the network', () async {
+    await ContentApi(base: base, client: client(), cacheDir: cache).manifest();
+    final hanging = ContentApi(base: base, client: MockClient((_) => Completer<http.Response>().future), cacheDir: cache);
+    final m = await hanging.manifest().timeout(const Duration(seconds: 2));
+    expect(m.hadithShards, isNotEmpty);
   });
 }

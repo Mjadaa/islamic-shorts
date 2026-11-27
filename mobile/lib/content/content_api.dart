@@ -161,18 +161,34 @@ class ContentApi {
 
   File _cacheFile(String url) => File('${cacheDir.path}${Platform.pathSeparator}c-${sha1.convert(utf8.encode(url))}.json');
 
+  /// Cache first (instant, works offline); the network refreshes the copy in the background
+  /// so the next open shows any update.
   Future<dynamic> _get(String url) async {
     final f = _cacheFile(url);
+    if (await f.exists()) {
+      try {
+        final cached = jsonDecode(await f.readAsString());
+        _fetch(url, f).ignore();
+        return cached;
+      } catch (_) {
+        await f.delete(); // corrupted copy: fetch fresh below
+      }
+    }
+    return _fetch(url, f);
+  }
+
+  Future<dynamic> _fetch(String url, File f) async {
     try {
       final res = await client.get(Uri.parse(url)).timeout(const Duration(seconds: 25));
       if (res.statusCode != 200) throw HttpException('HTTP ${res.statusCode}');
       final body = utf8.decode(res.bodyBytes);
       final json = jsonDecode(body);
       await cacheDir.create(recursive: true);
-      await f.writeAsString(body);
+      final tmp = File('${f.path}.tmp');
+      await tmp.writeAsString(body);
+      await tmp.rename(f.path);
       return json;
     } catch (e) {
-      if (await f.exists()) return jsonDecode(await f.readAsString());
       throw ContentUnavailable(e);
     }
   }

@@ -24,20 +24,32 @@ class PrayerRepo {
     final next = DateTime(now.year, now.month + 1);
     for (final (y, m) in [(now.year, now.month), (next.year, next.month)]) {
       final f = _file(y, m, loc);
-      if (await f.exists()) continue;
+      if (await _readable(f)) continue;
       try {
-        await f.writeAsString(jsonEncode(await api.raw(y, m, loc, method: method)));
+        // write to a temp file and rename, so a kill mid-write never leaves a broken cache
+        final tmp = File('${f.path}.tmp');
+        await tmp.writeAsString(jsonEncode(await api.raw(y, m, loc, method: method)));
+        await tmp.rename(f.path);
       } catch (_) {
         // offline: try again next time
       }
     }
   }
 
-  Future<MonthResult?> _month(int y, int m, PrayerLocation loc) async {
-    final f = _file(y, m, loc);
+  /// A cache file that exists but can't be parsed is deleted, so it gets refetched.
+  Future<bool> _readable(File f) async => await _parse(f) != null;
+
+  Future<MonthResult?> _parse(File f) async {
     if (!await f.exists()) return null;
-    return Aladhan.parseMonth(jsonDecode(await f.readAsString()) as Map<String, dynamic>);
+    try {
+      return Aladhan.parseMonth(jsonDecode(await f.readAsString()) as Map<String, dynamic>);
+    } catch (_) {
+      await f.delete();
+      return null;
+    }
   }
+
+  Future<MonthResult?> _month(int y, int m, PrayerLocation loc) => _parse(_file(y, m, loc));
 
   /// All cached days from [from]'s month onward (this month + next), corrected.
   Future<List<PrayerDay>> days(DateTime from, PrayerLocation loc) async {

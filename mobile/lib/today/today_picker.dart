@@ -56,6 +56,7 @@ class TodayPicker {
     final d = clock();
     final rnd = Random(d.year * 10000 + d.month * 100 + d.day);
     final m = await api.manifest();
+    var unavailable = false; // something failed to load: don't lock today's choice, retry later
 
     Future<T?> first<T>(List<FileMeta> shards, Future<List<T>> Function(String file) load, String Function(T) key, [bool Function(T)? prefer]) async {
       final order = [...shards]..shuffle(rnd);
@@ -64,6 +65,7 @@ class TodayPicker {
         try {
           items = await load(s.file);
         } on ContentUnavailable {
+          unavailable = true;
           continue;
         }
         final fresh = items.where((i) => !seen.contains(key(i))).toList()..shuffle(rnd);
@@ -89,6 +91,7 @@ class TodayPicker {
           break;
         }
       } on ContentUnavailable {
+        unavailable = true;
         continue;
       }
     }
@@ -96,6 +99,7 @@ class TodayPicker {
     final fatwa = await first<IhItem>(m.islamhouse['fatwa']?.shards ?? const [], api.islamhouse, (i) => i.key, (i) => i.html.isNotEmpty);
 
     final sel = TodaySelection(hadith: hadith, tadabbur: tadabbur, poster: poster, fatwa: fatwa);
+    if (unavailable) return sel; // shown now, chosen again (and marked seen) once everything loads
     await prefs.setString(_dayKey, jsonEncode({
       'hadith': hadith?.toJson(),
       'tadabbur': tadabbur == null ? null : {'s': tadabbur.surah, 'a': tadabbur.ayah, 't': tadabbur.text},
