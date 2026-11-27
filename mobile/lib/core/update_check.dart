@@ -44,7 +44,8 @@ String? pickApk(List<dynamic> assets, List<String> abis) {
   return find((n) => !n.endsWith('-arm64.apk'));
 }
 
-/// Checks GitHub Releases for a newer APK, at most once a day.
+/// Checks GitHub Releases for a newer APK each time the app starts (one small request;
+/// a daily limit hid updates published shortly after a check).
 class UpdateCheck {
   UpdateCheck(this.client, this.prefs, {this.abis = const []});
   final http.Client client;
@@ -56,8 +57,6 @@ class UpdateCheck {
   static const _key = 'update.lastCheck';
 
   Future<UpdateInfo?> check({required String current, required DateTime now}) async {
-    final last = prefs.getInt(_key);
-    if (last != null && now.difference(DateTime.fromMillisecondsSinceEpoch(last)) < const Duration(hours: 24)) return null;
     try {
       final res = await client.get(Uri.parse(_api), headers: {'Accept': 'application/vnd.github+json'}).timeout(const Duration(seconds: 15));
       await prefs.setInt(_key, now.millisecondsSinceEpoch);

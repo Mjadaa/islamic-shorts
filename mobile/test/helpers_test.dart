@@ -1,3 +1,8 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_shorts/core/arabic.dart';
 import 'package:islamic_shorts/core/report.dart';
@@ -69,6 +74,22 @@ void main() {
     expect(uri.queryParameters['title'], 'بلاغ عن مقطع: abc');
     expect(uri.queryParameters['body'], contains('https://www.youtube.com/watch?v=abc'));
     expect(uri.queryParameters['body'], contains('قناة'));
+  });
+
+  test('a release published after an earlier check is found on the next app start', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    var latest = 'v2.0.6';
+    final client = MockClient((req) async => http.Response(
+          jsonEncode({'tag_name': latest, 'html_url': 'https://page', 'assets': []}),
+          200,
+        ));
+    final check = UpdateCheck(client, prefs);
+    final t0 = DateTime(2026, 11, 27, 17, 55);
+    expect(await check.check(current: '2.0.6', now: t0), isNull);
+    latest = 'v2.0.8'; // published 40 minutes later
+    final found = await check.check(current: '2.0.6', now: t0.add(const Duration(minutes: 40)));
+    expect(found?.version, '2.0.8');
   });
 
   group('pickApk', () {
