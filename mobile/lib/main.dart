@@ -16,6 +16,7 @@ import 'core/update_banner.dart';
 import 'core/update_check.dart';
 import 'feed/feed_api.dart';
 import 'feed/models.dart';
+import 'library/library_page.dart';
 import 'reels/clip_player.dart';
 import 'reels/reels_bootstrap.dart';
 import 'reels/reels_tab.dart';
@@ -116,7 +117,7 @@ class _IslamicShortsAppState extends State<IslamicShortsApp> {
               onLeave: () => _shell.currentState?.select(0),
             ),
           ),
-          const _Soon('المكتبة'),
+          LibraryPage(content: widget.content, store: widget.store),
           SavedPage(key: _saved, store: widget.store, index: _index, onOpenClip: _openClip),
         ],
       ),
