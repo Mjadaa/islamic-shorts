@@ -60,8 +60,10 @@ jobs:
         run: |
           # Maven Central sometimes answers 429 Too Many Requests; retry with a pause.
           for attempt in 1 2 3; do
-            if flutter build apk --release --build-number ${{ github.run_number }} --build-name "$VERSION"; then
-              cp build/app/outputs/flutter-apk/app-release.apk "islamic-shorts-$VERSION.apk"
+            if flutter build apk --release --build-number ${{ github.run_number }} --build-name "$VERSION" \
+               && cp build/app/outputs/flutter-apk/app-release.apk "islamic-shorts-$VERSION.apk" \
+               && flutter build apk --release --split-per-abi --build-number ${{ github.run_number }} --build-name "$VERSION" \
+               && cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk "islamic-shorts-$VERSION-arm64.apk"; then
               exit 0
             fi
             echo "Build attempt $attempt failed; retrying in 60s"
@@ -72,14 +74,14 @@ jobs:
       - name: Check signature matches v1
         run: |
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          "$BT/apksigner" verify --print-certs "islamic-shorts-$VERSION.apk" | head -3
+          for f in islamic-shorts-"$VERSION"*.apk; do "$BT/apksigner" verify --print-certs "$f" | head -2; done
           rm -f "$RUNNER_TEMP/release.p12" android/key.properties
 
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v$VERSION" "islamic-shorts-$VERSION.apk" \
+          gh release create "v$VERSION" "islamic-shorts-$VERSION-arm64.apk" "islamic-shorts-$VERSION.apk" \
             --title "مقاطع العلماء $VERSION" \
-            --notes "نزّل ملف APK وثبّته على جهاز أندرويد. التحديثات تُثبَّت فوق النسخة القديمة." \
+            --notes "نزّل ملف arm64 (أصغر، لمعظم الجوالات الحديثة)، أو الملف العام إذا لم يعمل. التحديثات تُثبَّت فوق النسخة القديمة." \
             --latest
