@@ -41,6 +41,15 @@ jobs:
           QUOTA_BUDGET: ${{ inputs.budget || '9000' }}
         run: python -m collector.collect
 
+      # Hadith, IslamHouse, Hisn al-Muslim, Quran/tadabbur. Independent of the
+      # YouTube quota; first sync is spread over several days by the request cap.
+      - name: Sync content
+        if: ${{ !cancelled() }}
+        env:
+          PYTHONUNBUFFERED: "1"
+          CONTENT_MAX_REQUESTS: "3000"
+        run: python -m collector.content.sync
+
       # Runs even if collecting failed half-way: the collector saves its progress
       # before exiting, and that progress must not be thrown away.
       - name: Commit collected data
@@ -48,7 +57,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data
+          git add data authors.json
           if git diff --cached --quiet; then
             echo "No new data"
           else
