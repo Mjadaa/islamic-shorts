@@ -4,6 +4,3 @@ __pycache__/
 .env
 .secrets/
 node_modules/
-app/android/
-app/assets/
-app/www/dev-feed/
