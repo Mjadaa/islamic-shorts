@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:android_alarm_manager_plus/android_alarm_manager_plus.dart';
 import 'package:device_info_plus/device_info_plus.dart';
@@ -9,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'adhan/adhan_service.dart';
 import 'app/shell.dart';
 import 'app/theme.dart';
+import 'content/content_api.dart';
 import 'core/update_banner.dart';
 import 'core/update_check.dart';
 import 'feed/feed_api.dart';
@@ -25,23 +28,26 @@ Future<void> main() async {
   final prefs = await SharedPreferences.getInstance();
   final store = await LocalStore.open();
   final client = http.Client();
-  final feed = FeedApi(client: client, cacheDir: await getApplicationSupportDirectory());
+  final support = await getApplicationSupportDirectory();
+  final feed = FeedApi(client: client, cacheDir: support);
+  final content = ContentApi(client: client, cacheDir: Directory('${support.path}${Platform.pathSeparator}content'));
   final version = (await PackageInfo.fromPlatform()).version;
   final abis = (await DeviceInfoPlugin().androidInfo).supportedAbis;
   await AndroidAlarmManager.initialize();
   initAdhanNotifications();
   renewSchedule(prefs, client: client).ignore(); // refresh times and the next 30 days of adhan
-  runApp(IslamicShortsApp(prefs: prefs, store: store, feed: feed, client: client, version: version, abis: abis));
+  runApp(IslamicShortsApp(prefs: prefs, store: store, feed: feed, client: client, version: version, abis: abis, content: content));
 }
 
 class IslamicShortsApp extends StatefulWidget {
-  const IslamicShortsApp({super.key, required this.prefs, required this.store, required this.feed, required this.client, required this.version, required this.abis});
+  const IslamicShortsApp({super.key, required this.prefs, required this.store, required this.feed, required this.client, required this.version, required this.abis, required this.content});
   final SharedPreferences prefs;
   final LocalStore store;
   final FeedApi feed;
   final http.Client client;
   final String version;
   final List<String> abis;
+  final ContentApi content;
 
   @override
   State<IslamicShortsApp> createState() => _IslamicShortsAppState();
@@ -87,7 +93,13 @@ class _IslamicShortsAppState extends State<IslamicShortsApp> {
           check: () => UpdateCheck(widget.client, widget.prefs, abis: widget.abis).check(current: widget.version, now: DateTime.now()),
         ),
         pages: [
-          TodayPage(prefs: widget.prefs, client: widget.client),
+          TodayPage(
+            prefs: widget.prefs,
+            client: widget.client,
+            content: widget.content,
+            store: widget.store,
+            onOpenReels: () => _shell.currentState?.select(AppShell.reelsTab),
+          ),
           ReelsBootstrap(
             loadIndex: () async {
               final r = await widget.feed.index();

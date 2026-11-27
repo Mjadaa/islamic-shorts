@@ -3,16 +3,21 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../adhan/adhan_service.dart';
-import '../app/theme.dart';
+import '../content/content_api.dart';
+import '../store/local_store.dart';
+import 'today_content.dart';
 import '../prayer/prayer_settings.dart';
 import '../prayer/prayer_settings_page.dart';
 import 'prayer_card.dart';
 
-/// The Today tab. For now: the prayer card (the rest of the page comes with Plan 4).
+/// The Today tab: prayer card, azkar of the time, and today's hadith, reflection, poster and fatwa.
 class TodayPage extends StatefulWidget {
-  const TodayPage({super.key, required this.prefs, required this.client});
+  const TodayPage({super.key, required this.prefs, required this.client, required this.content, required this.store, this.onOpenReels});
   final SharedPreferences prefs;
   final http.Client client;
+  final ContentApi content;
+  final ReelsStore store;
+  final VoidCallback? onOpenReels;
   @override
   State<TodayPage> createState() => _TodayPageState();
 }
@@ -45,11 +50,7 @@ class _TodayPageState extends State<TodayPage> {
             child: Text('اليوم', style: Theme.of(context).textTheme.headlineSmall),
           ),
           PrayerCard(key: _card, city: city, load: _load, onOpenSettings: _openSettings),
-          const Padding(
-            padding: EdgeInsets.all(20),
-            child: Text('حديث اليوم، ووقفة التدبّر، والبوستر، والفتوى… قريبًا هنا.',
-                style: TextStyle(color: AppColors.mist)),
-          ),
+          TodayContent(content: widget.content, prefs: widget.prefs, store: widget.store, onOpenReels: widget.onOpenReels),
         ],
       ),
     );
