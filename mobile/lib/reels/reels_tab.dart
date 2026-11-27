@@ -72,14 +72,14 @@ class ReelsTabState extends State<ReelsTab> {
   }
 
   Future<void> _loadLocal() async {
-    final seen = await widget.store.seenIds();
+    final seen = {...await widget.store.seenIds()};
     final hc = await widget.store.hiddenClips();
     final hch = await widget.store.hiddenChannels();
     if (!mounted) return;
     setState(() {
       _seen = seen;
-      _hiddenClips = hc;
-      _hiddenChannels = hch;
+      _hiddenClips = {...hc};
+      _hiddenChannels = {...hch};
     });
   }
 

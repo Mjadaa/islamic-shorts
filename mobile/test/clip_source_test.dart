@@ -115,8 +115,8 @@ void main() {
       index: index,
       filters: const ReelFilters(scholars: {0}, newestFirst: true),
       seen: {},
-      hiddenClips: const {},
-      hiddenChannelIds: const {},
+      hiddenClips: <String>{},
+      hiddenChannelIds: <String>{},
       random: Random(1),
     );
     expect((await s.next(3)).length, 3);

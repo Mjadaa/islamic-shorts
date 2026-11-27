@@ -19,20 +19,18 @@ class ClipSource {
     required Set<String> hiddenChannelIds,
     Random? random,
   })  : _random = random ?? Random(),
-        _hiddenClips = {...hiddenClips},
-        _hiddenChannels = {
-          for (var i = 0; i < index.channels.length; i++)
-            if (hiddenChannelIds.contains(index.channels[i].id)) i,
-        };
+        _hiddenClips = hiddenClips,
+        _hiddenChannelIds = hiddenChannelIds;
 
   final ClipFeed api;
   final FeedIndex index;
   final ReelFilters filters;
 
-  /// Shared with the caller, which adds to it as clips are watched.
+  /// The sets below are the caller's own (not copies), so watched/hidden items
+  /// stay excluded when the feed is rebuilt with a new source.
   final Set<String> seen;
   final Set<String> _hiddenClips;
-  final Set<int> _hiddenChannels;
+  final Set<String> _hiddenChannelIds;
   final Random _random;
 
   final _queued = <String>{};
@@ -44,16 +42,15 @@ class ClipSource {
   bool get exhausted => _exhausted;
 
   /// Stop offering a channel's clips from now on (already-buffered ones included).
-  void hideChannel(String channelId) {
-    for (var i = 0; i < index.channels.length; i++) {
-      if (index.channels[i].id == channelId) _hiddenChannels.add(i);
-    }
-  }
+  void hideChannel(String channelId) => _hiddenChannelIds.add(channelId);
 
   void hideClip(String id) => _hiddenClips.add(id);
 
+  /// Record a watched clip so this and later sources never offer it again.
+  void markSeen(String id) => seen.add(id);
+
   bool _matches(Clip c) {
-    if (c.channel >= index.channels.length || _hiddenChannels.contains(c.channel)) return false;
+    if (c.channel >= index.channels.length || _hiddenChannelIds.contains(index.channels[c.channel].id)) return false;
     final scholar = index.channels[c.channel].scholar;
     if (filters.scholars.isNotEmpty && !filters.scholars.contains(scholar)) return false;
     if (filters.topics.isNotEmpty && !c.topics.any(filters.topics.contains)) return false;
@@ -95,8 +92,9 @@ class ClipSource {
     while (_buffer.isEmpty) {
       final i = _pickShard();
       if (i < 0) return;
+      final rows = await api.shard(index.shards[i].file); // throws → shard stays available for a retry
       _usedShards.add(i);
-      _buffer.addAll((await api.shard(index.shards[i].file)).where(_matches).toList()..shuffle(_random));
+      _buffer.addAll(rows.where(_matches).toList()..shuffle(_random));
     }
   }
 

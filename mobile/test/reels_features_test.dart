@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_shorts/app/theme.dart';
 import 'package:islamic_shorts/feed/models.dart';
 import 'package:islamic_shorts/reels/clip_player.dart';
+import 'package:islamic_shorts/reels/reels_page.dart';
 import 'package:islamic_shorts/reels/reels_tab.dart';
 import 'package:islamic_shorts/settings/reels_settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -94,5 +95,47 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('شاهدت 20 مقطعًا اليوم. خذ استراحة؟'), findsOneWidget);
     expect(player.pauses, greaterThanOrEqualTo(1));
+  });
+
+  testWidgets('watched and hidden stay out after the feed restarts', (tester) async {
+    await pumpTab(tester);
+    final first = player.loads.single;
+    await tester.pump(const Duration(milliseconds: 1100)); // watched
+    await tester.longPress(find.byType(PageView));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('إخفاء هذه القناة'));
+    await tester.pumpAndSettle();
+    final hiddenCh = int.parse(first.substring(1)) % 2;
+    await tester.state<ReelsPageState>(find.byType(ReelsPage)).restart();
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 4; i++) {
+      await tester.fling(find.byType(PageView), const Offset(0, -500), 1500);
+      await tester.pumpAndSettle();
+    }
+    final after = player.loads.skip(1).toList();
+    expect(after, isNot(contains(first)));
+    expect(after.every((id) => int.parse(id.substring(1)) % 2 != hiddenCh), isTrue);
+  });
+
+  testWidgets('pauses when the app goes to the background', (tester) async {
+    await pumpTab(tester);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await tester.pump();
+    expect(player.pauses, greaterThanOrEqualTo(1));
+  });
+
+  testWidgets('player-config error (153) is not saved as watched; 3 errors in a row stop auto-skip', (tester) async {
+    await pumpTab(tester);
+    final first = player.loads.single;
+    player.emit(const PlayerEvent.error(153));
+    await tester.pumpAndSettle(const Duration(seconds: 2));
+    expect(store.seen, isNot(contains(first)));
+    player.emit(const PlayerEvent.error(153));
+    await tester.pumpAndSettle(const Duration(seconds: 2));
+    final loadsBefore = player.loads.length;
+    player.emit(const PlayerEvent.error(153));
+    await tester.pumpAndSettle(const Duration(seconds: 2));
+    expect(player.loads.length, loadsBefore);
+    expect(find.text('تعذّر تشغيل المقاطع الآن. تحقق من الاتصال ثم اسحب للمحاولة مجددًا.'), findsOneWidget);
   });
 }

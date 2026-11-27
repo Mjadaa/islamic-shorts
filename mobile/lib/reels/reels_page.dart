@@ -84,7 +84,7 @@ class ReelsPage extends StatefulWidget {
   State<ReelsPage> createState() => ReelsPageState();
 }
 
-class ReelsPageState extends State<ReelsPage> {
+class ReelsPageState extends State<ReelsPage> with WidgetsBindingObserver {
   final _pages = PageController();
   final _items = <FeedItem>[];
   final _random = Random();
@@ -97,6 +97,12 @@ class ReelsPageState extends State<ReelsPage> {
   bool _scrolling = false;
   bool _loading = false;
   bool _heart = false;
+  bool _loadFailed = false;
+  int _generation = 0;
+  int _errorsInARow = 0;
+
+  /// YouTube codes meaning "this video can't be embedded" (permanent): remember them as watched.
+  static const _permanentErrors = {100, 101, 150, 152};
 
   List<FeedItem> get items => _items;
   int get current => _current;
@@ -106,7 +112,14 @@ class ReelsPageState extends State<ReelsPage> {
   void initState() {
     super.initState();
     _sub = widget.player.events.listen(_onEvent);
+    WidgetsBinding.instance.addObserver(this);
     restart();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // No background playback (YouTube terms): pause whenever the app leaves the foreground.
+    if (state != AppLifecycleState.resumed) widget.player.pause();
   }
 
   @override
@@ -114,6 +127,7 @@ class ReelsPageState extends State<ReelsPage> {
     _seenTimer?.cancel();
     _heartTimer?.cancel();
     _errorTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
     _sub.cancel();
     _pages.dispose();
     super.dispose();
@@ -121,33 +135,49 @@ class ReelsPageState extends State<ReelsPage> {
 
   /// Rebuilds the feed from scratch (after filters change, history cleared, …).
   Future<void> restart() async {
+    final gen = ++_generation; // results of an older load are dropped
     _source = widget.makeSource();
-    _links = [...widget.manualLinks]..shuffle(_random);
+    _links = [...widget.manualLinks.where((l) => !_source.seen.contains(l.url))]..shuffle(_random);
+    _loading = false;
+    _errorsInARow = 0;
     setState(() {
       _items.clear();
       _current = 0;
       _playing = false;
+      _loadFailed = false;
     });
     if (_pages.hasClients) _pages.jumpToPage(0);
     await _loadMore();
-    if (_items.isNotEmpty) _activate(0);
+    if (gen == _generation && _items.isNotEmpty) _activate(0);
   }
 
   Future<void> _loadMore() async {
     if (_loading || _source.exhausted) return;
     _loading = true;
+    final gen = _generation;
     try {
       final clips = await _source.next(6);
+      if (gen != _generation) return;
       final batch = <FeedItem>[for (final c in clips) ClipItem(c)];
       for (var i = batch.length; i >= 0 && _links.isNotEmpty; i--) {
         if (_random.nextDouble() < .25) batch.insert(i, itemForLink(_links.removeLast()));
       }
       if (batch.isEmpty && _links.isNotEmpty) batch.add(itemForLink(_links.removeLast()));
-      if (mounted) setState(() => _items.addAll(batch));
+      if (mounted) {
+        setState(() {
+          _items.addAll(batch);
+          _loadFailed = false;
+        });
+      }
     } catch (e) {
-      if (mounted) _toast('تعذّر تحميل مقاطع إضافية. تحقق من الاتصال.');
+      if (gen != _generation || !mounted) return;
+      if (_items.isEmpty) {
+        setState(() => _loadFailed = true);
+      } else {
+        _toast('تعذّر تحميل مقاطع إضافية. تحقق من الاتصال.');
+      }
     } finally {
-      _loading = false;
+      if (gen == _generation) _loading = false;
     }
   }
 
@@ -156,14 +186,13 @@ class ReelsPageState extends State<ReelsPage> {
     final item = _items[i];
     setState(() => _playing = false);
     if (item is ClipItem) {
-      widget.player.load(item.clip.id).then((_) {
-        if (widget.rate != 1.0) widget.player.setRate(widget.rate);
-      });
+      widget.player.load(item.clip.id).catchError((_) {}); // player errors arrive as events
     } else {
       widget.player.pause();
     }
     _seenTimer = Timer(const Duration(seconds: 1), () async {
       if (!mounted || _current != i) return;
+      _source.markSeen(item.key);
       await widget.store.markSeen(item.key);
       final count = await widget.store.bumpToday();
       widget.onClipCounted?.call(count);
@@ -175,6 +204,8 @@ class ReelsPageState extends State<ReelsPage> {
     if (!mounted) return;
     switch (e.kind) {
       case PlayerEventKind.playing:
+        _errorsInARow = 0;
+        if (widget.rate != 1.0) widget.player.setRate(widget.rate); // YouTube resets speed per video
         setState(() => _playing = true);
       case PlayerEventKind.paused:
         setState(() => _playing = false);
@@ -185,10 +216,20 @@ class ReelsPageState extends State<ReelsPage> {
           widget.player.seekToStart().then((_) => widget.player.play());
         }
       case PlayerEventKind.error:
+        _seenTimer?.cancel(); // a clip that never played wasn't watched
         final i = _current;
-        if (i < _items.length) widget.store.markSeen(_items[i].key);
-        _toast('هذا المقطع غير متاح، ننتقل للتالي');
+        if (i < _items.length && _permanentErrors.contains(e.code)) {
+          _source.markSeen(_items[i].key);
+          widget.store.markSeen(_items[i].key);
+        }
+        _errorsInARow++;
         _errorTimer?.cancel();
+        if (_errorsInARow >= 3) {
+          // Something is wrong with the player or the network, not with one clip: stop skipping.
+          _toast('تعذّر تشغيل المقاطع الآن. تحقق من الاتصال ثم اسحب للمحاولة مجددًا.');
+          return;
+        }
+        _toast('هذا المقطع غير متاح، ننتقل للتالي');
         _errorTimer = Timer(const Duration(milliseconds: 900), () {
           if (mounted && _current == i) next();
         });
@@ -250,7 +291,18 @@ class ReelsPageState extends State<ReelsPage> {
   Widget build(BuildContext context) {
     final currentIsClip = _current < _items.length && _items[_current] is ClipItem;
     final showVideo = currentIsClip && _playing && !_scrolling;
-    if (_items.isEmpty && _source.exhausted) return _EndPage(onOpenFilters: widget.onOpenFilters);
+    // The player layer stays mounted even when there are no pages, so it never re-initializes.
+    final Widget? emptyState = _items.isNotEmpty
+        ? null
+        : _loadFailed
+            ? _MessagePage(
+                text: 'تعذّر تحميل المقاطع. تحقق من اتصالك بالإنترنت ثم أعد المحاولة.',
+                action: 'إعادة المحاولة',
+                onAction: restart,
+              )
+            : _source.exhausted
+                ? _EndPage(onOpenFilters: widget.onOpenFilters)
+                : null;
     return Stack(
       children: [
         const Positioned.fill(child: ColoredBox(color: Colors.black)),
@@ -328,6 +380,7 @@ class ReelsPageState extends State<ReelsPage> {
             },
           ),
         ),
+        ?emptyState,
       ],
     );
   }
@@ -371,4 +424,28 @@ class _LinkEmbedState extends State<_LinkEmbed> {
 
   @override
   Widget build(BuildContext context) => WebViewWidget(controller: _web);
+}
+
+class _MessagePage extends StatelessWidget {
+  const _MessagePage({required this.text, required this.action, required this.onAction});
+  final String text;
+  final String action;
+  final VoidCallback onAction;
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+        color: AppColors.ink,
+        child: Padding(
+          padding: const EdgeInsets.all(28),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(text, style: const TextStyle(fontSize: 17, height: 1.8)),
+              const SizedBox(height: 20),
+              FilledButton(onPressed: onAction, child: Text(action)),
+            ],
+          ),
+        ),
+      );
 }

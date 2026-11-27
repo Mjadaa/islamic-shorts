@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_shorts/app/theme.dart';
+import 'package:islamic_shorts/feed/feed_api.dart';
 import 'package:islamic_shorts/feed/models.dart';
 import 'package:islamic_shorts/reels/clip_player.dart';
 import 'package:islamic_shorts/reels/clip_source.dart';
@@ -14,7 +15,7 @@ import 'fakes.dart';
 late FakeClipPlayer player;
 late FakeStore store;
 
-Widget app(List<Clip> clips) {
+Widget app(List<Clip> clips, {ClipFeed? feed}) {
   final index = oneShardIndex(clips.length);
   final seen = <String>{};
   return MaterialApp(
@@ -29,12 +30,12 @@ Widget app(List<Clip> clips) {
         store: store,
         thumbnailBuilder: (_) => const ColoredBox(color: Colors.black),
         makeSource: () => ClipSource(
-          api: ListFeed(clips),
+          api: feed ?? ListFeed(clips),
           index: index,
           filters: const ReelFilters(),
           seen: seen,
-          hiddenClips: const {},
-          hiddenChannelIds: const {},
+          hiddenClips: <String>{},
+          hiddenChannelIds: <String>{},
           random: Random(3),
         ),
       ),
@@ -114,4 +115,30 @@ void main() {
     await swipeUp(tester);
     expect(find.text('شاهدت كل المقاطع المتاحة لهذا الاختيار. تُضاف مقاطع جديدة كل يوم.'), findsOneWidget);
   });
+
+  testWidgets('failed load shows a retry page, retry loads clips', (tester) async {
+    final feed = FlakyFeed(clips(8));
+    await tester.pumpWidget(app(clips(8), feed: feed));
+    await tester.pumpAndSettle();
+    expect(find.text('تعذّر تحميل المقاطع. تحقق من اتصالك بالإنترنت ثم أعد المحاولة.'), findsOneWidget);
+    await tester.tap(find.text('إعادة المحاولة'));
+    await tester.pumpAndSettle();
+    expect(player.loads, hasLength(1));
+  });
+}
+
+class FlakyFeed implements ClipFeed {
+  FlakyFeed(this.clips);
+  final List<Clip> clips;
+  var failNext = true;
+  @override
+  Future<List<Clip>> recent() async => const [];
+  @override
+  Future<List<Clip>> shard(String file) async {
+    if (failNext) {
+      failNext = false;
+      throw Exception('offline');
+    }
+    return clips;
+  }
 }
