@@ -28,6 +28,7 @@ dependencies:
   cached_network_image: 3.4.1
   ota_update: 7.1.0
   device_info_plus: 13.3.0
+  timezone: 0.11.2
 
 dev_dependencies:
   flutter_test:
