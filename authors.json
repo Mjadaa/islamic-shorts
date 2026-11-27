@@ -5,13 +5,11 @@
   {"id": 8403, "name": "صالح بن عبد الله بن حمد العصيمي", "status": "approved", "count": 329},
   {"id": 6842, "name": "محمد بن صالح العثيمين", "status": "approved", "count": 255},
   {"id": 7737, "name": "عبد الرزاق بن عبد المحسن البدر", "status": "approved", "count": 230},
-  {"id": 166794, "name": "صالح بن مقبل بن عبد الله العصيمي", "status": "approved", "count": 1},
   {"id": 2826480, "name": "عبد السلام بن محمد الشويعر", "status": "approved", "count": 1},
   {"id": 8033, "name": "عبد العزيز بن عبد الله الراجحي", "status": "proposed", "count": 307},
   {"id": 8316, "name": "عبد المحسن بن محمد القاسم", "status": "proposed", "count": 227},
   {"id": 7261, "name": "سعيد بن علي بن وهف القحطاني", "status": "proposed", "count": 226},
   {"id": 8293, "name": "محمد بن إبراهيم التويجري", "status": "proposed", "count": 222},
-  {"id": 6829, "name": "صالح بن فوزان الفوزان", "status": "proposed", "count": 138},
   {"id": 179681, "name": "القسم العلمي بمدار الوطن", "status": "proposed", "count": 138},
   {"id": 7180, "name": "عبد الرحمن بن ناصر السعدي", "status": "proposed", "count": 123},
   {"id": 8036, "name": "عبد الرحمن بن ناصر البراك", "status": "proposed", "count": 119},
@@ -263,6 +261,7 @@
   {"id": 142660, "name": "عبد الغني أحمد جبر مزهر", "status": "proposed", "count": 1},
   {"id": 151567, "name": "ياسر بن راشد الدوسري", "status": "proposed", "count": 1},
   {"id": 154140, "name": "خالد بن عبد الله المزيني", "status": "proposed", "count": 1},
+  {"id": 166794, "name": "صالح بن مقبل بن عبد الله العصيمي", "status": "proposed", "count": 1},
   {"id": 167524, "name": "محمد جبريل", "status": "proposed", "count": 1},
   {"id": 168876, "name": "سليمان بن عبد العزيز الفريجي", "status": "proposed", "count": 1},
   {"id": 171305, "name": "سلطان بن حمد العويد", "status": "proposed", "count": 1},
@@ -445,6 +444,7 @@
   {"id": 2828426, "name": "د. جوهانس كلومنك (عبدالله السويدي)", "status": "proposed", "count": 1},
   {"id": 2828544, "name": "محمود عبد الهادي العزاوي", "status": "proposed", "count": 1},
   {"id": 2828553, "name": "خالد بن عبد الله العفيفي", "status": "proposed", "count": 1},
-  {"id": 2828555, "name": "حيان اليافعي", "status": "proposed", "count": 1}
+  {"id": 2828555, "name": "حيان اليافعي", "status": "proposed", "count": 1},
+  {"id": 6829, "name": "صالح بن فوزان الفوزان", "status": "rejected", "count": 138}
  ]
 }

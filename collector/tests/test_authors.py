@@ -51,7 +51,7 @@ class AuthorsTests(unittest.TestCase):
     def test_relatives_with_scholar_name_inside_are_proposed(self):
         names = ["عبد الرحمن بن عبد العزيز بن عبد الله بن باز", "عبد الله بن مصطفى العدوي",
                  "أحمد سمير مصطفى", "عبد الله بن صالح الفوزان", "محمد بن عبد الرزاق البدر",
-                 "صالح بن مقبل العصيمي"]
+                 "صالح بن مقبل العصيمي", "صالح بن مقبل بن عبد الله العصيمي"]
         for i, n in enumerate(names, start=200):
             self.a.register(pb((i, n, "author")))
             self.assertEqual(self.status(i), "proposed", n)

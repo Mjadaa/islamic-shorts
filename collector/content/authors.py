@@ -56,7 +56,14 @@ def is_seed_scholar(name):
         return False
     if n in _SHORT_WORDS:
         return True
-    return any(n[0] == s[0] and n[-1] == s[-1] and (_subsequence(n, s) or _subsequence(s, n))
+    def same_father(a, b):
+        # «X بن Y …»: when both names give a father, it must be the same person's father
+        # («صالح بن مقبل بن عبد الله العصيمي» is not «صالح بن عبد الله العصيمي»).
+        if len(a) >= 4 and len(b) >= 4 and a[1] == "بن" and b[1] == "بن":
+            return a[2] == b[2]
+        return True
+
+    return any(n[0] == s[0] and n[-1] == s[-1] and same_father(n, s) and (_subsequence(n, s) or _subsequence(s, n))
                for s in _SEED_WORDS)
 
 
