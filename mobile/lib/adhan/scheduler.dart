@@ -1,0 +1,82 @@
+import 'dart:convert';
+
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../prayer/models.dart';
+import '../prayer/prayer_settings.dart';
+
+/// Exact alarms (android_alarm_manager_plus in the app, a fake in tests).
+abstract interface class AlarmBackend {
+  Future<void> oneShotAt(DateTime at, int id);
+  Future<void> cancel(int id);
+}
+
+/// What the alarm callback needs to show and play the adhan.
+class AdhanInfo {
+  const AdhanInfo({required this.prayer, required this.time, required this.city, required this.hijri});
+  final Prayer prayer;
+  final DateTime time;
+  final String city;
+  final String hijri;
+
+  Map<String, dynamic> toJson() => {'p': prayer.name, 't': time.toUtc().toIso8601String(), 'c': city, 'h': hijri};
+  factory AdhanInfo.fromJson(Map<String, dynamic> j) => AdhanInfo(
+        prayer: Prayer.values.byName(j['p'] as String),
+        time: DateTime.parse(j['t'] as String),
+        city: j['c'] as String,
+        hijri: j['h'] as String,
+      );
+}
+
+/// Schedules the adhan for each enabled prayer over the next [days] days.
+/// Every reschedule cancels all alarms it set before, so nothing is duplicated.
+class AdhanScheduler {
+  AdhanScheduler(this.alarms, this.prefs, {this.window = 30});
+  final AlarmBackend alarms;
+  final SharedPreferences prefs;
+  final int window;
+
+  static const reminderId = 1;
+  static const _idsKey = 'adhan.ids', _infoKey = 'adhan.info';
+
+  /// Stable alarm id: yyyymmdd·10 + prayer index (fits a 32-bit int).
+  static int idFor(DateTime date, Prayer p) => (date.year * 10000 + date.month * 100 + date.day) * 10 + p.index;
+
+  AdhanInfo? infoFor(int id) {
+    final raw = prefs.getString(_infoKey);
+    if (raw == null) return null;
+    final j = (jsonDecode(raw) as Map<String, dynamic>)['$id'];
+    return j == null ? null : AdhanInfo.fromJson(j as Map<String, dynamic>);
+  }
+
+  Future<void> cancelAll() async {
+    for (final id in prefs.getStringList(_idsKey) ?? const <String>[]) {
+      await alarms.cancel(int.parse(id));
+    }
+    await prefs.remove(_idsKey);
+    await prefs.remove(_infoKey);
+  }
+
+  Future<void> reschedule(List<PrayerDay> days, PrayerSettings s, DateTime now) async {
+    await cancelAll();
+    final local = now.toLocal();
+    final end = DateTime(local.year, local.month, local.day + window);
+    final ids = <int>[];
+    final info = <String, dynamic>{};
+    for (final d in days) {
+      if (!d.date.isBefore(end)) break;
+      for (final p in adhanPrayers) {
+        final t = d.times[p];
+        if (t == null || !t.isAfter(now) || s.enabled[p] == false) continue;
+        final id = idFor(d.date, p);
+        await alarms.oneShotAt(t, id);
+        ids.add(id);
+        info['$id'] = AdhanInfo(prayer: p, time: t, city: s.location?.city ?? '', hijri: d.hijri).toJson();
+      }
+    }
+    await alarms.oneShotAt(now.add(const Duration(days: 25)), reminderId);
+    ids.add(reminderId);
+    await prefs.setStringList(_idsKey, [for (final i in ids) '$i']);
+    await prefs.setString(_infoKey, jsonEncode(info));
+  }
+}
