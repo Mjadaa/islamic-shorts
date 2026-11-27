@@ -179,6 +179,57 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(len(json.loads((self.tmp / "db" / "UCa.json").read_text(encoding="utf-8"))), 100)
 
 
+class NetworkTests(unittest.TestCase):
+    """Timeouts while reading a response are transient: retry, and if they persist stop gracefully."""
+
+    def setUp(self):
+        import collector.youtube as yt_mod
+        self.mod = yt_mod
+        self.orig_urlopen = yt_mod.urllib.request.urlopen
+        self.orig_sleep = yt_mod.time.sleep
+        yt_mod.time.sleep = lambda s: None
+
+    def tearDown(self):
+        self.mod.urllib.request.urlopen = self.orig_urlopen
+        self.mod.time.sleep = self.orig_sleep
+
+    def fake_urlopen(self, failures):
+        import io
+        calls = {"n": 0}
+
+        class Resp(io.BytesIO):
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+        def urlopen(url, timeout=None):
+            calls["n"] += 1
+            if calls["n"] <= failures:
+                raise TimeoutError("The read operation timed out")
+            return Resp(b'{"items": [], "nextPageToken": null}')
+
+        self.mod.urllib.request.urlopen = urlopen
+        return calls
+
+    def test_read_timeout_is_retried(self):
+        calls = self.fake_urlopen(failures=2)
+        items, nxt = YouTube("k", 10).playlist_page("UUa")
+        self.assertEqual(items, [])
+        self.assertEqual(calls["n"], 3)
+
+    def test_persistent_timeout_stops_run_gracefully_and_saves(self):
+        from collector.youtube import NetworkError
+        self.fake_urlopen(failures=10_000)
+        with self.assertRaises(NetworkError):
+            YouTube("k", 10).playlist_page("UUa")
+        tmp = Path(tempfile.mkdtemp())
+        c = Collector(YouTube("k", 100), config(("UCa", "S", "approved")), tmp, log=lambda *_: None)
+        c.run()  # must not raise
+        self.assertTrue((tmp / "state.json").exists())
+
+
 class BuildTests(unittest.TestCase):
     def test_build_filters_dedupes_and_shards(self):
         tmp = Path(tempfile.mkdtemp())

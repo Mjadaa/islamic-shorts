@@ -2,7 +2,7 @@ name: Collect videos
 
 on:
   schedule:
-    - cron: "17 3 * * *"   # daily, 03:17 UTC
+    - cron: "17 9 * * *"   # daily, 09:17 UTC — just after the YouTube quota resets (midnight Pacific)
   workflow_dispatch:
     inputs:
       budget:
@@ -36,11 +36,15 @@ jobs:
 
       - name: Collect new videos
         env:
+          PYTHONUNBUFFERED: "1"
           YT_API_KEY: ${{ secrets.YT_API_KEY }}
           QUOTA_BUDGET: ${{ inputs.budget || '9000' }}
         run: python -m collector.collect
 
+      # Runs even if collecting failed half-way: the collector saves its progress
+      # before exiting, and that progress must not be thrown away.
       - name: Commit collected data
+        if: ${{ !cancelled() }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -54,13 +58,17 @@ jobs:
           fi
 
       - name: Build feed
+        if: ${{ !cancelled() }}
         run: python -m collector.build_site
 
       - uses: actions/configure-pages@v5
+        if: ${{ !cancelled() }}
 
       - uses: actions/upload-pages-artifact@v3
+        if: ${{ !cancelled() }}
         with:
           path: site
 
       - id: deploy
+        if: ${{ !cancelled() }}
         uses: actions/deploy-pages@v4

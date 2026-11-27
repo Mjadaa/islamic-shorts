@@ -3,6 +3,7 @@
 Costs (https://developers.google.com/youtube/v3/determine_quota_cost):
 playlistItems.list = 1, videos.list = 1, search.list = 100.
 """
+import http.client
 import json
 import time
 import urllib.error
@@ -15,6 +16,13 @@ QUOTA_REASONS = {"quotaExceeded", "dailyLimitExceeded", "rateLimitExceeded"}
 
 class QuotaExceeded(Exception):
     """Our own budget for this run is used up, or Google says the daily quota is gone."""
+
+
+class NetworkError(Exception):
+    """The network kept failing (timeouts, resets) after several retries."""
+
+
+TRANSIENT = (urllib.error.URLError, TimeoutError, ConnectionError, http.client.HTTPException)
 
 
 class ApiError(Exception):
@@ -59,11 +67,11 @@ class YouTube:
                     time.sleep(2 ** attempt)
                     continue
                 raise ApiError(e.code, reason) from None
-            except urllib.error.URLError:
+            except TRANSIENT as e:  # HTTPError is handled above; this is timeouts/resets/DNS
                 if attempt < 3:
                     time.sleep(2 ** attempt)
                     continue
-                raise
+                raise NetworkError(f"{type(e).__name__}: {e}") from None
 
     def playlist_page(self, playlist_id, page_token=None):
         """One page (≤50) of a playlist, newest first for uploads playlists.

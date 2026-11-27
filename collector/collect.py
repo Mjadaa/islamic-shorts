@@ -15,7 +15,7 @@ import re
 import sys
 from pathlib import Path
 
-from .youtube import ApiError, QuotaExceeded, YouTube
+from .youtube import ApiError, NetworkError, QuotaExceeded, YouTube
 
 ROOT = Path(__file__).resolve().parent.parent
 HEAD_KEEP = 100        # IDs remembered at the top of each playlist
@@ -185,7 +185,7 @@ class Collector:
                     if not self._guarded(ch, self.backfill_page):
                         pending.remove(ch)
                 self.save()
-        except QuotaExceeded as e:
+        except (QuotaExceeded, NetworkError) as e:
             self.log(f"Stopping: {e}")
         finally:
             self.save()
