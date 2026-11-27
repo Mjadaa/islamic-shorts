@@ -131,72 +131,72 @@
       "name": "العلامة الدكتور صالح الفوزان",
       "handle": "@dralfawzann",
       "scholar": "صالح الفوزان",
-      "note": "القناة الأكبر",
+      "note": "القناة الأكبر — أزيل بطلب المستخدم 2026-11-27",
       "tier": "core",
-      "status": "approved"
+      "status": "rejected"
     },
     {
       "channel_id": "UClVM1LEwNvqDDEI1vUun8HQ",
       "name": "العلامة الدكتور صالح الفوزان - salehalfaowzaan",
       "handle": "@salehalfaowzaan",
       "scholar": "صالح الفوزان",
-      "note": "مشروع كبار العلماء",
+      "note": "مشروع كبار العلماء — أزيل بطلب المستخدم 2026-11-27",
       "tier": "core",
-      "status": "approved"
+      "status": "rejected"
     },
     {
       "channel_id": "UCXvrTveMD9GI25PCA_lcDGQ",
       "name": "صالح بن فوزان الفوزان",
       "handle": "@Salah-alfawzannn",
       "scholar": "صالح الفوزان",
-      "note": "محبين",
+      "note": "محبين — أزيل بطلب المستخدم 2026-11-27",
       "tier": "core",
-      "status": "approved"
+      "status": "rejected"
     },
     {
       "channel_id": "UCxiZWwAJ_skOY1VwDhGPKCg",
       "name": "فتاوى العلامة صالح الفوزان",
       "handle": "@alislam28",
       "scholar": "صالح الفوزان",
-      "note": "فتاوى - محبين",
+      "note": "فتاوى - محبين — أزيل بطلب المستخدم 2026-11-27",
       "tier": "core",
-      "status": "approved"
+      "status": "rejected"
     },
     {
       "channel_id": "UC33zSaBeWvxCQttkkPknydA",
       "name": "دروس معالي الشيخ صالح بن فوزان الفوزان",
       "handle": "@دروسمعاليالشيخصالحبنفوزانالفوز",
       "scholar": "صالح الفوزان",
-      "note": "دروس (متوقفة عن التنزيل)",
+      "note": "دروس (متوقفة عن التنزيل) — أزيل بطلب المستخدم 2026-11-27",
       "tier": "core",
-      "status": "approved"
+      "status": "rejected"
     },
     {
       "channel_id": "UCNlL6xg8cWvtgms0nCFZ5Fg",
       "name": "الشيخ صالح الفوزان",
       "handle": "@alfawzane",
       "scholar": "صالح الفوزان",
-      "note": "مقاطع - محبين",
+      "note": "مقاطع - محبين — أزيل بطلب المستخدم 2026-11-27",
       "tier": "core",
-      "status": "approved"
+      "status": "rejected"
     },
     {
       "channel_id": "UC5o9dU_F19WmSm0DkThqmWQ",
       "name": "العلامة صالح الفوزان",
       "handle": "@saleh_alfozan",
       "scholar": "صالح الفوزان",
-      "note": "محبين",
+      "note": "محبين — أزيل بطلب المستخدم 2026-11-27",
       "tier": "core",
-      "status": "approved"
+      "status": "rejected"
     },
     {
       "channel_id": "UCpbjxKaDe1eR_THjfAyuDYg",
       "name": "الشيخ صالح الفوزان",
       "handle": "@sheikh_salah_fawzan",
       "scholar": "صالح الفوزان",
-      "note": "محبين",
+      "note": "محبين — أزيل بطلب المستخدم 2026-11-27",
       "tier": "core",
-      "status": "approved"
+      "status": "rejected"
     },
     {
       "channel_id": "UCx0auuCjs_7oBkcUDqERlNA",
@@ -636,8 +636,8 @@
       "handle": "@alshuwayer9",
       "scholar": "عبد السلام الشويعر",
       "note": "تراث - غير رسمي",
-      "tier": "extra",
-      "status": "proposed"
+      "tier": "core",
+      "status": "approved"
     },
     {
       "channel_id": "UCUsUvtEnN2BYPt8vGcbyidA",
@@ -647,6 +647,24 @@
       "note": "فوائد علمية",
       "tier": "extra",
       "status": "proposed"
+    },
+    {
+      "channel_id": "UCHFYcIXxkjWz5fMDS4Wvy3g",
+      "name": "قطوف الشويعر",
+      "handle": "@قطوف.الشويعر.فتاوى",
+      "scholar": "عبد السلام الشويعر",
+      "note": "قطوف وفتاوى - محبين",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCCoHSuqiahk0InSmH3TKyPA",
+      "name": "الشيخ عبد السلام بن محمد الشويعر",
+      "handle": "@الشيخعبدالسلامبنمحمدالشويعر",
+      "scholar": "عبد السلام الشويعر",
+      "note": "دروس ومقاطع",
+      "tier": "core",
+      "status": "approved"
     }
   ]
 }

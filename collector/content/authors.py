@@ -1,8 +1,8 @@
 """Approved-authors registry for IslamHouse content (authors.json at the repo root).
 
 Mirrors the channel whitelist: only `approved` authors are published. New authors
-found during sync are added as `proposed` for manual review, except the nine
-approved scholars, which are recognized by name and approved on sight.
+found during sync are added as `proposed` for manual review, except the approved
+scholars (same list as channels.json), which are recognized by name and approved on sight.
 """
 import json
 from pathlib import Path
@@ -13,15 +13,15 @@ from .common import normalize_ar
 SEED_SCHOLARS = [
     "عبد العزيز بن عبد الله بن باز",
     "محمد بن صالح العثيمين",
-    "صالح بن فوزان الفوزان",
     "عبد الرزاق بن عبد المحسن البدر",
     "مصطفى العدوي",
     "صالح بن عبد الله العصيمي",
     "عبد العزيز بن مرزوق الطريفي",
     "وليد بن راشد السعيدان",
     "سمير مصطفى",
+    "عبد السلام بن محمد الشويعر",
 ]
-SHORT_FORMS = ["ابن باز", "ابن عثيمين"]  # common names that unambiguously mean one of the nine
+SHORT_FORMS = ["ابن باز", "ابن عثيمين"]  # common names that unambiguously mean one of the approved scholars
 _TITLES = {"الشيخ", "شيخ", "العلامه", "الامام", "سماحه", "فضيله", "معالي", "الدكتور", "دكتور", "د",
            "الاستاذ", "المحدث", "الفقيه"}
 _ORDER = {"approved": 0, "proposed": 1, "rejected": 2}
@@ -45,7 +45,7 @@ _SHORT_WORDS = [_words(s) for s in SHORT_FORMS]
 
 
 def is_seed_scholar(name):
-    """True when `name` is one of the nine approved scholars written another way.
+    """True when `name` is one of the approved scholars written another way.
 
     Same first and last name word, and one name's words appear in order inside the
     other's: «عبد العزيز بن باز» and «صالح بن عبد الله بن حمد العصيمي» match, while

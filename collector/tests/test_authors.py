@@ -26,9 +26,13 @@ class AuthorsTests(unittest.TestCase):
     def test_seed_scholars_approved_with_name_variants(self):
         self.a.register(pb((1, "محمد بن صالح العثيمين", "author")))
         self.a.register(pb((2, "عبدالعزيز بن عبدالله بن باز", "author")))
-        self.a.register(pb((3, "الشيخ صالح بن فوزان الفوزان", "author")))
+        self.a.register(pb((3, "الشيخ عبد السلام بن محمد الشويعر", "author")))
         for i in (1, 2, 3):
             self.assertEqual(self.status(i), "approved")
+
+    def test_fawzan_no_longer_approved(self):
+        self.a.register(pb((30, "صالح بن فوزان الفوزان", "author")))
+        self.assertEqual(self.status(30), "proposed")
 
     def test_similar_names_and_organizations_are_proposed(self):
         self.a.register(pb((4, "عبد الله بن صالح الفوزان", "author")))
