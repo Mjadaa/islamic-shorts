@@ -1,0 +1,652 @@
+{
+  "_doc": "Whitelist of approved channels. The collector reads only entries with status 'approved'. Candidates from automatic search must never be added here without manual review.",
+  "max_duration_seconds": 180,
+  "_store_doc": "The collector keeps videos up to store_max_seconds so max_duration_seconds can be raised later without re-fetching.",
+  "store_max_seconds": 600,
+  "candidate_queries": [
+    "مقاطع سلفية",
+    "فتاوى كبار العلماء"
+  ],
+  "rejected_candidates": [],
+  "channels": [
+    {
+      "channel_id": "UCFjzJYgxHjk44AFoEwwgPjg",
+      "name": "فضيلة الشيخ محمد بن صالح العثيمين",
+      "handle": "@ALUthaymeen",
+      "scholar": "ابن عثيمين",
+      "note": "مشروع كبار العلماء",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCtF3YygTiodnYSw8vD3UJtQ",
+      "name": "قناة الشيخ محمد ابن عثيمين الرسمية",
+      "handle": "@ibnothaimeentv",
+      "scholar": "ابن عثيمين",
+      "note": "مؤسسة الشيخ - رسمية",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCYyyAEDPu21oY3Kau9GXbUA",
+      "name": "فتاوى الشيخ ابن عثيمين",
+      "handle": "@ibnothaimin",
+      "scholar": "ابن عثيمين",
+      "note": "فتاوى - محبين",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCy52dWhY9hDy9hunS63EsFw",
+      "name": "مقتطفات ابن عثيمين",
+      "handle": "@Ibn-Uthaymeen",
+      "scholar": "ابن عثيمين",
+      "note": "مقتطفات - محبين",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UC4iyVFODnhV_oJPXVlxaVpw",
+      "name": "معهد العلامة ابن عثيمين وطلابه",
+      "handle": "@Uthaimeen_Institute",
+      "scholar": "ابن عثيمين",
+      "note": "معهد ابن عثيمين",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCResASAK1v55uxLl06iwPDg",
+      "name": "قناة الشيخ ابن عثيمين",
+      "handle": "@MrMu7ammed",
+      "scholar": "ابن عثيمين",
+      "note": "محبين",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UC3u2G5ZfHqy1z3Wq-YihK1w",
+      "name": "دُرر عثيمين",
+      "handle": "@درر-عثيمين",
+      "scholar": "ابن عثيمين",
+      "note": "درر - محبين",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UC0_UmKkKf0nn_OZT-MrG9Yg",
+      "name": "تفسير القرآن الكريم للشيخ محمد بن صالح العثيمين",
+      "handle": "@tafseer-uthaymeen",
+      "scholar": "ابن عثيمين",
+      "note": "تفسير - مشروع كبار العلماء",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCXI4M81wRAVYlFPw7V1l3Mw",
+      "name": "فضيلة الشيخ ابن باز Alsheikh Binbaz",
+      "handle": "@Alsheikhbinbaz",
+      "scholar": "ابن باز",
+      "note": "مشروع كبار العلماء",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCGoPMhPtGkqR0qduM6mBNew",
+      "name": "فتاوى عبد العزيز بن باز",
+      "handle": "@user-ge1du8ut7j",
+      "scholar": "ابن باز",
+      "note": "فتاوى - محبين",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCiiJRwQ0MUaQo8ZZuf18pPw",
+      "name": "القناة الرسمية لموقع سماحة الشيخ عبدالعزيز بن باز",
+      "handle": "@Al.Shikh.IbnBaz",
+      "scholar": "ابن باز",
+      "note": "موقع الشيخ الرسمي",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCYZkmbBbVMWxB1gyioTPLIA",
+      "name": "قناة مؤسسة عبد العزيز بن باز الخيرية الرسمية",
+      "handle": "@binbaz1425",
+      "scholar": "ابن باز",
+      "note": "مؤسسة ابن باز الخيرية - رسمية",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCtROcCJR34T2SeGKuQpR6qQ",
+      "name": "منصة الإمام ابن باز التعليمية",
+      "handle": "@binbazedu",
+      "scholar": "ابن باز",
+      "note": "منصة الإمام ابن باز التعليمية",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCi7vzSJrU3beV_6Sdgpowng",
+      "name": "العلامة الدكتور صالح الفوزان",
+      "handle": "@dralfawzann",
+      "scholar": "صالح الفوزان",
+      "note": "القناة الأكبر",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UClVM1LEwNvqDDEI1vUun8HQ",
+      "name": "العلامة الدكتور صالح الفوزان - salehalfaowzaan",
+      "handle": "@salehalfaowzaan",
+      "scholar": "صالح الفوزان",
+      "note": "مشروع كبار العلماء",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCXvrTveMD9GI25PCA_lcDGQ",
+      "name": "صالح بن فوزان الفوزان",
+      "handle": "@Salah-alfawzannn",
+      "scholar": "صالح الفوزان",
+      "note": "محبين",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCxiZWwAJ_skOY1VwDhGPKCg",
+      "name": "فتاوى العلامة صالح الفوزان",
+      "handle": "@alislam28",
+      "scholar": "صالح الفوزان",
+      "note": "فتاوى - محبين",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UC33zSaBeWvxCQttkkPknydA",
+      "name": "دروس معالي الشيخ صالح بن فوزان الفوزان",
+      "handle": "@دروسمعاليالشيخصالحبنفوزانالفوز",
+      "scholar": "صالح الفوزان",
+      "note": "دروس (متوقفة عن التنزيل)",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCNlL6xg8cWvtgms0nCFZ5Fg",
+      "name": "الشيخ صالح الفوزان",
+      "handle": "@alfawzane",
+      "scholar": "صالح الفوزان",
+      "note": "مقاطع - محبين",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UC5o9dU_F19WmSm0DkThqmWQ",
+      "name": "العلامة صالح الفوزان",
+      "handle": "@saleh_alfozan",
+      "scholar": "صالح الفوزان",
+      "note": "محبين",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCpbjxKaDe1eR_THjfAyuDYg",
+      "name": "الشيخ صالح الفوزان",
+      "handle": "@sheikh_salah_fawzan",
+      "scholar": "صالح الفوزان",
+      "note": "محبين",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCx0auuCjs_7oBkcUDqERlNA",
+      "name": "محبي الشيخ وليد السعيدان",
+      "handle": "@AlsaeedanTV",
+      "scholar": "وليد السعيدان",
+      "note": "محبين",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UC0sLWjmusUdfzJ-gFE_gnIQ",
+      "name": "تـلمــيذ السـعيـدان  TV",
+      "handle": "@TLMIZTV",
+      "scholar": "وليد السعيدان",
+      "note": "تلميذ السعيدان - غير رسمية",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UC1rAflt7Bz7ZyfNCH-ZyPkg",
+      "name": "فتاوى وليد السعيدان",
+      "handle": "@fatawaa.Alsaeedan",
+      "scholar": "وليد السعيدان",
+      "note": "فتاوى",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UClniC97PWjnhXS6G0gJe3Ig",
+      "name": "دروس الشيخ وليد السعيدان Shorts - فاعل خير",
+      "handle": "@Nrrcz",
+      "scholar": "وليد السعيدان",
+      "note": "شورتس",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCvg0UEbLtMpBc2fj0W5Yecw",
+      "name": "فوائد الشيخ وليد السعيدان",
+      "handle": "@Walidd2024",
+      "scholar": "وليد السعيدان",
+      "note": "فوائد - غير رسمية",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCch6Y4YgssEzMa4Q5zw4xjw",
+      "name": "قناة الشيخ سمير مصطفى الرسمية",
+      "handle": "@samirmoustafa",
+      "scholar": "سمير مصطفى",
+      "note": "رسمية",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UC71vZAN2NIA8PaQ8RYFVaXg",
+      "name": "سلسلة العروة الوثقى الشيخ سمير مصطفى - مواد حصرية",
+      "handle": "@سميرمصطفى-حصري",
+      "scholar": "سمير مصطفى",
+      "note": "سلسلة العروة الوثقى",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCLCelicTfYGRyTTM7rj4qtg",
+      "name": "SamirMostafaTV",
+      "handle": "@SamirMostafaTV",
+      "scholar": "سمير مصطفى",
+      "note": "تطوعية",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCe5zP81DqhheRRg3aRq4zXw",
+      "name": "قناة درر الطريفي الرسمية",
+      "handle": "@DrrAltarefe",
+      "scholar": "عبد العزيز الطريفي",
+      "note": "درر الطريفي - بتزكية الشيخ",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCUfXe4qB3p9vztmq1X7pbmw",
+      "name": "درر الشيخ عبد العزيز الطريفي",
+      "handle": "@دررالشيخعبدالعزيزالطريفي-م2ض",
+      "scholar": "عبد العزيز الطريفي",
+      "note": "درر - محبين",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCPZ3HQLWpE1DDDspaI3qV-Q",
+      "name": "ديوان الطريفي",
+      "handle": "@ديوانالطريفي",
+      "scholar": "عبد العزيز الطريفي",
+      "note": "ديوان الطريفي",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCYmkh2bqEXQVz1f6bdXGp1A",
+      "name": "مكتبة الشيخ عبدالعزيز الطريفي",
+      "handle": "@altirife",
+      "scholar": "عبد العزيز الطريفي",
+      "note": "مكتبة الشيخ",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCjp71xlmHqKM2qT5ksljYoQ",
+      "name": "الشيخ عبد العزيز الطريفي - Abdulaziz Al-Tarifi",
+      "handle": "@AbdulazizAl-Tarifi",
+      "scholar": "عبد العزيز الطريفي",
+      "note": "فتاوى",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCAo8pv62kau6iy8I2LJMHHA",
+      "name": "قطوف المحدث عبد العزيز الطريفي",
+      "handle": "@Altarifi145",
+      "scholar": "عبد العزيز الطريفي",
+      "note": "قطوف",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCrIFmKr8CVygoDjYcr_nHFQ",
+      "name": "الشيخ عبد العزيز الطريفي",
+      "handle": "@drr_atarefi",
+      "scholar": "عبد العزيز الطريفي",
+      "note": "مقاطع",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCdFHxmDMO8gKRJ4gVRU7XLA",
+      "name": "صالح العصيمي Saleh alOsaimi",
+      "handle": "@alosyme",
+      "scholar": "صالح العصيمي",
+      "note": "دروس الشيخ وبرامجه",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UC1M2LA5PSBQPg11C2fVKtOA",
+      "name": "قطوف العصيمي",
+      "handle": "@Qutofosaimi",
+      "scholar": "صالح العصيمي",
+      "note": "قطوف العصيمي - محبين",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCK_SeNaSbR5kdqRxXmHtnrw",
+      "name": "درر وفوائد عصيمية",
+      "handle": "@درروفوائدعصيمية",
+      "scholar": "صالح العصيمي",
+      "note": "درر وفوائد",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCB6m3UVQVt2oh86rmmu87sA",
+      "name": "الشيخ عبد الرزاق البدر - sheikhalbadr",
+      "handle": "@sheikhalbadr",
+      "scholar": "عبد الرزاق البدر",
+      "note": "sheikhalbadr",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCWSfNmixfPlKg9OCoqghwwg",
+      "name": "الشيخ عبد الرزاق البدر",
+      "handle": "@albadr09",
+      "scholar": "عبد الرزاق البدر",
+      "note": "دروس وفوائد",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCqkx1-ja55sqH0xQeSB7kzA",
+      "name": "برامج الشيخ عبد الرزاق البدر",
+      "handle": "@dorosalbadr",
+      "scholar": "عبد الرزاق البدر",
+      "note": "برامج علمية بإشراف الشيخ",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCI2WSZMghtC_vg16V13KNqg",
+      "name": "قناة فوائد البدر",
+      "handle": "@قناةفوائدالبدر",
+      "scholar": "عبد الرزاق البدر",
+      "note": "فوائد البدر",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCaGnZMnmnnb-SNP3B5CNbug",
+      "name": "الشيخ عبد الرزاق البدر",
+      "handle": "@aralbadr",
+      "scholar": "عبد الرزاق البدر",
+      "note": "مقاطع",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCzp4kUgmSh-bZhMGo6Hrgjg",
+      "name": "قناة الشيخ عبد الرزاق البدر",
+      "handle": "@abdrezzakbadr",
+      "scholar": "عبد الرزاق البدر",
+      "note": "محبين",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCqbQQlL9BOIKrjay7w0udoQ",
+      "name": "قناة الشيخ عبد الرزاق البدر",
+      "handle": "@قناةالشيخعبدالرزاقالبدر",
+      "scholar": "عبد الرزاق البدر",
+      "note": "محبين",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCttD7HLT8_vpJr2KBDHWDvw",
+      "name": "فوائد الشيخ عبد الرزاق البدر",
+      "handle": "@fawayed1438",
+      "scholar": "عبد الرزاق البدر",
+      "note": "فوائد",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCZibvXpzMv6h5eoowK__L-Q",
+      "name": "الشيخ عبد الرزاق البدر",
+      "handle": "@abdurrazzakalbadr",
+      "scholar": "عبد الرزاق البدر",
+      "note": "محبين",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCWFaGtg1YHDYWpDIpPIOsNw",
+      "name": "مواعظ الشيخ عبد الرزاق البدر",
+      "handle": "@مواعظالشيخعبدالرزاقالبدر",
+      "scholar": "عبد الرزاق البدر",
+      "note": "مواعظ",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCYW44APHfIo0GyAO9iosHjQ",
+      "name": "الشيخ مصطفى العدوي",
+      "handle": "@ftawamostafaaladwy",
+      "scholar": "مصطفى العدوي",
+      "note": "رسمية - بإشراف الشيخ",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCkL2vNPCvXU1niLe7KhKFXg",
+      "name": "الشيخ مصطفى العدوي",
+      "handle": "@mostafaaladwy",
+      "scholar": "مصطفى العدوي",
+      "note": "برامج الشيخ",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCbxJj-YKCE6Nfe9FcsP698A",
+      "name": "فوائد الشيخ مصطفى العدوي",
+      "handle": "@Fawaed.Aladawy",
+      "scholar": "مصطفى العدوي",
+      "note": "فوائد - غير رسمية",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCbtxUGwx0MS8w5dxPSB_UCw",
+      "name": "فتاوى الشيخ مصطفى العدوي",
+      "handle": "@FatwasofSheikhMustafaAl-Adawi",
+      "scholar": "مصطفى العدوي",
+      "note": "فتاوى",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCUbM_res4CmdHobsbNfCAoA",
+      "name": "يوتيوب الشيخ مصطفى العدوي",
+      "handle": "@adwyyoutube",
+      "scholar": "مصطفى العدوي",
+      "note": "يوتيوب الشيخ",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCcpvlhcVoRgPnqbB2YVVXfw",
+      "name": "الشيخ مصطفى العدوي ISLAM",
+      "handle": "@elafiafouad",
+      "scholar": "مصطفى العدوي",
+      "note": "محبين",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCn-X_sqTmtvMEd52HmHVdEQ",
+      "name": "احكام الشيخ مصطفى العدوي",
+      "handle": "@احكام_الشيخ_مصطفى_العدوي",
+      "scholar": "مصطفى العدوي",
+      "note": "أحكام",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCFTfnImpyfzmSiI7Dbu3dyQ",
+      "name": "العدوي Al Adawy",
+      "handle": "@AlAdawy.a2023",
+      "scholar": "مصطفى العدوي",
+      "note": "فتاوى",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UC7QyJEc_wgqkHR3WKmTKEmg",
+      "name": "فتاوى إسلامية وتلاوات",
+      "handle": "@Mostafa_ElAdawy",
+      "scholar": "مصطفى العدوي",
+      "note": "فيها تلاوات لقراء آخرين",
+      "tier": "extra",
+      "status": "proposed"
+    },
+    {
+      "channel_id": "UCRiazAHCckrEV2RMIKFTNsA",
+      "name": "مقاطع الشيخ الألباني",
+      "handle": "@مقاطعالشيخالألباني",
+      "scholar": "الألباني",
+      "note": "مقاطع",
+      "tier": "extra",
+      "status": "proposed"
+    },
+    {
+      "channel_id": "UC6u5aFIhKDOC_WYKVLBw8Dg",
+      "name": "درر الشيخ الألباني",
+      "handle": "@al-Albani",
+      "scholar": "الألباني",
+      "note": "درر",
+      "tier": "extra",
+      "status": "proposed"
+    },
+    {
+      "channel_id": "UCwEGWB5h3C9BEhm1nYk_ozQ",
+      "name": "فتاوي الشيخ الالباني",
+      "handle": "@فتاويالشيخالالباني-ت4ظ",
+      "scholar": "الألباني",
+      "note": "فتاوى",
+      "tier": "extra",
+      "status": "proposed"
+    },
+    {
+      "channel_id": "UCDosoRrerhb3ymFAYFkZFvQ",
+      "name": "فضيلة الشيخ محمد ناصر الدين الألبانيSheikhAlalbany",
+      "handle": "@SheikhAlalbany",
+      "scholar": "الألباني",
+      "note": "مشروع كبار العلماء",
+      "tier": "extra",
+      "status": "proposed"
+    },
+    {
+      "channel_id": "UCXaYt91lMOCXWKcCSsGo2fg",
+      "name": "العلامة الشيخ عبدالله بن جبرين",
+      "handle": "@IbnjebreenCH",
+      "scholar": "عبد الله بن جبرين",
+      "note": "رسمية",
+      "tier": "extra",
+      "status": "proposed"
+    },
+    {
+      "channel_id": "UC6UwNU4kNwbozS9JzDWZtpw",
+      "name": "عبدالمحسن بن حمد العباد",
+      "handle": "@Sheikhalabad",
+      "scholar": "عبد المحسن العباد",
+      "note": "قناة الشيخ",
+      "tier": "extra",
+      "status": "proposed"
+    },
+    {
+      "channel_id": "UCLHZET13eDxW-z1tSKTAdVg",
+      "name": "فضيلة الشيخ صالح آل الشيخ - SalihAlalsheikh",
+      "handle": "@Salihalalsheikh",
+      "scholar": "صالح آل الشيخ",
+      "note": "مشروع كبار العلماء",
+      "tier": "extra",
+      "status": "proposed"
+    },
+    {
+      "channel_id": "UCDlfEsYUx3PPV4bNT-y7RTg",
+      "name": "تراث الشيخ صالح آل الشيخ",
+      "handle": "@Salehalalsheikh",
+      "scholar": "صالح آل الشيخ",
+      "note": "تراث - غير رسمي",
+      "tier": "extra",
+      "status": "proposed"
+    },
+    {
+      "channel_id": "UC-wxTuufjbzJ6O9iN57iy6Q",
+      "name": "دروس معالي الشيخ الدكتور عبد الكريم الخضير",
+      "handle": "@ShKhudheir",
+      "scholar": "عبد الكريم الخضير",
+      "note": "رسمية",
+      "tier": "extra",
+      "status": "proposed"
+    },
+    {
+      "channel_id": "UCE_hp7qD8eRrxTmDSB8i58A",
+      "name": "الموقع الرسمي لفضيلة الشيخ أ. د. سليمان الرحيلي",
+      "handle": "@sualruhaily",
+      "scholar": "سليمان الرحيلي",
+      "note": "الموقع الرسمي",
+      "tier": "extra",
+      "status": "proposed"
+    },
+    {
+      "channel_id": "UCvDo7DynSXU4XbaNPh1Jylg",
+      "name": "الشيخ سليمان الرحيلي",
+      "handle": "@ruhaily",
+      "scholar": "سليمان الرحيلي",
+      "note": "مقاطع",
+      "tier": "extra",
+      "status": "proposed"
+    },
+    {
+      "channel_id": "UCKsLY1z0nAXS81p_cmYL00g",
+      "name": "تراث الشيخ عبد السلام الشويعر",
+      "handle": "@alshuwayer9",
+      "scholar": "عبد السلام الشويعر",
+      "note": "تراث - غير رسمي",
+      "tier": "extra",
+      "status": "proposed"
+    },
+    {
+      "channel_id": "UCUsUvtEnN2BYPt8vGcbyidA",
+      "name": "فوائد علمية للشيخ د. عبد المحسن القاسم",
+      "handle": "@FawaidAlQasim",
+      "scholar": "عبد المحسن القاسم",
+      "note": "فوائد علمية",
+      "tier": "extra",
+      "status": "proposed"
+    }
+  ]
+}

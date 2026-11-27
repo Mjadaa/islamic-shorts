@@ -1,0 +1,44 @@
+name: Suggest candidate channels
+
+# Weekly search for channels that are NOT in the whitelist.
+# Results go to data/candidates.json for manual review only.
+on:
+  schedule:
+    - cron: "0 12 * * 5"   # Fridays, 12:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: collect          # never run at the same time as the collector
+  cancel-in-progress: false
+
+jobs:
+  suggest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Search for candidates
+        env:
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}
+          QUOTA_BUDGET: "1000"
+        run: python -m collector.suggest
+
+      - name: Commit candidates
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase
+          git add data/candidates.json
+          if git diff --cached --quiet; then
+            echo "No changes"
+          else
+            git commit -m "data: candidate channels $(date -u +%F)"
+            git push
+          fi
