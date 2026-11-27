@@ -9,7 +9,6 @@ scholars and the app can load one random shard at a time. Re-uploads of the same
 clip by different fan channels are collapsed (same scholar + same normalized
 title + same length), keeping the oldest upload.
 """
-import hashlib
 import json
 import math
 import shutil
@@ -18,13 +17,11 @@ from pathlib import Path
 
 from .collect import ROOT, load_json
 from .content.common import normalize_ar as normalize_title
+from .content.common import shard_of
+from .content.publish import publish_content
 
 SHARD_SIZE = 3000
 FORMAT_VERSION = 1
-
-
-def shard_of(video_id, n):
-    return int(hashlib.sha1(video_id.encode()).hexdigest()[:8], 16) % n
 
 
 def build(config, data_dir, out_dir, now=None):
@@ -83,6 +80,9 @@ def build(config, data_dir, out_dir, now=None):
 def main():
     config = load_json(ROOT / "channels.json", None)
     index = build(config, ROOT / "data", ROOT / "site")
+    manifest = publish_content(ROOT, ROOT / "data", ROOT / "site")
+    print(f"Content: {sum(s['count'] for s in manifest['hadith']['shards'])} hadiths, "
+          + ", ".join(f"{k} {v['count']}" for k, v in manifest["islamhouse"].items()))
     print(f"Built {index['total']} videos in {len(index['shards'])} shards")
     for s in index["scholars"]:
         print(f"  {s['name']}: {s['count']}")

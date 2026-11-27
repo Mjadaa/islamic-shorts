@@ -1,5 +1,6 @@
 """Shared helpers for the content sources: a polite JSON fetcher with a per-run
 request budget, git-friendly storage, and Arabic text normalization."""
+import hashlib
 import json
 import re
 import time
@@ -86,3 +87,8 @@ def normalize_ar(text):
     t = re.sub(r"(^|\s)عبد\s+", r"\1عبد", t)
     t = re.sub(r"(^|\s)ابن(?=\s)", r"\1بن", t)
     return " ".join(t.split())
+
+
+def shard_of(key, n):
+    """Stable shard index for an id, spreading items evenly and randomly."""
+    return int(hashlib.sha1(str(key).encode()).hexdigest()[:8], 16) % n
