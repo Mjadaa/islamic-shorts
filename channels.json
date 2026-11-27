@@ -665,6 +665,69 @@
       "note": "دروس ومقاطع",
       "tier": "core",
       "status": "approved"
+    },
+    {
+      "channel_id": "UCfimgqx1TcWuLkgcrm2Rkdw",
+      "name": "Al Sheikh Maher Bin Hamad Al Muaiqly | الشيخ ماهر بن حمد المعيقلي",
+      "handle": "@MaherAlMuaiqly",
+      "scholar": "ماهر المعيقلي",
+      "note": "قارئ - القناة الرسمية",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCIiZpxs209kndl6lr34vBPw",
+      "name": "تلاوات د. ماهر المعيقلي - almuaiqly10",
+      "handle": "@almuaiqly10",
+      "scholar": "ماهر المعيقلي",
+      "note": "قارئ - أرشيف التلاوات",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCf5vl3vN4zU2NSdcL-3Z5Nw",
+      "name": "أ.د ياسر بن راشد الدوسري",
+      "handle": "@Yasseraldosry",
+      "scholar": "ياسر الدوسري",
+      "note": "قارئ - القناة الرسمية",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UClncV9OLPto_MinRzGfjr2g",
+      "name": "تلاوات ياسر الدوسري إمام الحرم المكي",
+      "handle": "@telawatyasseer1",
+      "scholar": "ياسر الدوسري",
+      "note": "قارئ - تلاوات",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UC_lZyLLXTHLwastMG4N_fRQ",
+      "name": "تلاوات الشيخ أ.د. ياسر الدوسري",
+      "handle": "@y_r_d_30",
+      "scholar": "ياسر الدوسري",
+      "note": "قارئ - محبين",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCTLEjIsjbcKKEXjsh8wcbQA",
+      "name": "تلاوات الشيخ أحمد بن طالب بن حميد",
+      "handle": "@تلاوات-الشيخ-أحمد-بن-طالب",
+      "scholar": "أحمد بن طالب حميد",
+      "note": "قارئ - القناة الرسمية",
+      "tier": "core",
+      "status": "approved"
+    },
+    {
+      "channel_id": "UCNI2Zu4MBTfupu7K6WfJlSw",
+      "name": "احمد بن طالب حميد",
+      "handle": "@AhmedBinTalibHameed",
+      "scholar": "أحمد بن طالب حميد",
+      "note": "قارئ - غير رسمية",
+      "tier": "core",
+      "status": "approved"
     }
   ]
 }
