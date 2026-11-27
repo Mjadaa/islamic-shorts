@@ -1,0 +1,8 @@
+{
+  "appId": "com.islamicshorts.app",
+  "appName": "مقاطع العلماء",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#000000"
+  }
+}
