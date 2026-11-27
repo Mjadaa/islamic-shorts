@@ -260,6 +260,59 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(sum(s["count"] for s in index["shards"]), index["total"])
 
 
+class FeedEnrichmentTests(unittest.TestCase):
+    """Topics, publish day and the recent list (Plan 1, Task 8)."""
+
+    TOPICS = [("الصلاة", ["صلاه", "الوتر"]), ("الصيام", ["صيام", "رمضان"])]
+
+    def setUp(self):
+        from collector.topics import load_topics
+        self.tmp = Path(tempfile.mkdtemp())
+        (self.tmp / "data" / "db").mkdir(parents=True)
+        db = {f"v{i:04d}": [f"درس {i}", 60, f"2024-{1 + i % 12:02d}-{1 + i % 28:02d}T00:00:00Z"] for i in range(1500)}
+        db["wtr"] = ["حكم صلاة الوتر", 60, "2025-06-01T10:00:00Z"]
+        db["ram"] = ["فضل صيام رمضان", 70, ""]
+        (self.tmp / "data" / "db" / "UCa.json").write_text(json.dumps(db, ensure_ascii=False), encoding="utf-8")
+        self.cfg = config(("UCa", "S1", "approved"))
+        self.topics = [(name, kws) for name, kws in self.TOPICS]
+        self.index = build(self.cfg, self.tmp / "data", self.tmp / "site", topics=self.topics)
+        self.rows = []
+        for s in self.index["shards"]:
+            self.rows += json.loads((self.tmp / "site" / "v1" / s["file"]).read_text(encoding="utf-8"))
+        self.by_id = {r[0]: r for r in self.rows}
+
+    def test_classify_and_v1_compatible_rows(self):
+        from collector.topics import classify
+        self.assertEqual(classify("حكم صلاة الوتر", self.topics), [0])
+        row = self.by_id["wtr"]
+        self.assertEqual(row[:4], ["wtr", 0, 60, "حكم صلاة الوتر"])
+        self.assertEqual(row[4], 20250601)
+        self.assertEqual(row[5], [0])
+        self.assertEqual(self.by_id["ram"][4:], [0, [1]])
+
+    def test_topic_counts(self):
+        self.assertEqual(self.index["topics"], [{"name": "الصلاة", "count": 1}, {"name": "الصيام", "count": 1}])
+        published = json.loads((self.tmp / "site" / "v1" / "index.json").read_text(encoding="utf-8"))
+        totals = {}
+        for s in published["shards"]:
+            for k, v in s["topics"].items():
+                totals[k] = totals.get(k, 0) + v
+        self.assertEqual(totals, {"0": 1, "1": 1})
+
+    def test_recent_list(self):
+        recent = json.loads((self.tmp / "site" / "v1" / "recent.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(recent), 1000)
+        self.assertEqual(recent[0][0], "wtr")
+        days = [r[4] for r in recent]
+        self.assertEqual(days, sorted(days, reverse=True))
+
+    def test_topics_file_loads(self):
+        from collector.topics import load_topics
+        topics = load_topics(Path(__file__).resolve().parents[2] / "topics.json")
+        self.assertGreaterEqual(len(topics), 16)
+        self.assertTrue(all(kws for _, kws in topics))
+
+
 class SuggestTests(unittest.TestCase):
     def test_only_unknown_channels_are_suggested(self):
         yt = FakeYouTube({}, {}, budget=250)
