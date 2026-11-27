@@ -20,8 +20,14 @@ class FeedResult<T> {
   final bool fromCache;
 }
 
+/// What clip selection needs from the feed (a fake implements it in tests).
+abstract interface class ClipFeed {
+  Future<List<Clip>> shard(String file);
+  Future<List<Clip>> recent();
+}
+
 /// Reads the published feed. The index is cached on disk so the app still opens offline.
-class FeedApi {
+class FeedApi implements ClipFeed {
   FeedApi({this.base = feedBase, required this.client, required this.cacheDir});
 
   final String base;
@@ -52,7 +58,9 @@ class FeedApi {
     }
   }
 
+  @override
   Future<List<Clip>> shard(String file) async => [for (final row in await _get(file) as List) Clip.fromRow(row as List)];
 
+  @override
   Future<List<Clip>> recent() async => shard('recent.json');
 }
