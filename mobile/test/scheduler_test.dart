@@ -69,4 +69,13 @@ void main() {
     await scheduler.reschedule(days(DateTime(2026, 11, 27), 3), settings, now);
     expect(alarms.scheduled[AdhanScheduler.reminderId], now.add(const Duration(days: 25)));
   });
+
+  test('test adhan fires in a minute and survives a reschedule', () async {
+    await scheduler.scheduleTest(now, settings);
+    expect(alarms.scheduled[AdhanScheduler.testId], now.add(const Duration(minutes: 1)));
+    expect(scheduler.infoFor(AdhanScheduler.testId)!.city, 'رام الله');
+    await scheduler.reschedule(days(DateTime(2026, 11, 27), 2), settings, now);
+    expect(alarms.scheduled.containsKey(AdhanScheduler.testId), isTrue);
+    expect(scheduler.infoFor(AdhanScheduler.testId), isNotNull);
+  });
 }

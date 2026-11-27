@@ -37,6 +37,7 @@ class AdhanScheduler {
   final int window;
 
   static const reminderId = 1;
+  static const testId = 2;
   static const _idsKey = 'adhan.ids', _infoKey = 'adhan.info';
 
   /// Stable alarm id: yyyymmdd·10 + prayer index (fits a 32-bit int).
@@ -49,12 +50,24 @@ class AdhanScheduler {
     return j == null ? null : AdhanInfo.fromJson(j as Map<String, dynamic>);
   }
 
+  Map<String, dynamic> _info() => jsonDecode(prefs.getString(_infoKey) ?? '{}') as Map<String, dynamic>;
+
+  /// Cancels every prayer alarm this scheduler set (a pending test adhan is kept).
   Future<void> cancelAll() async {
     for (final id in prefs.getStringList(_idsKey) ?? const <String>[]) {
       await alarms.cancel(int.parse(id));
     }
+    final test = _info()['$testId'];
     await prefs.remove(_idsKey);
-    await prefs.remove(_infoKey);
+    await prefs.setString(_infoKey, jsonEncode({'$testId': ?test}));
+  }
+
+  /// «تجربة الأذان بعد دقيقة»: one adhan a minute from now, for checking the phone's setup.
+  Future<void> scheduleTest(DateTime now, PrayerSettings s) async {
+    final at = now.add(const Duration(minutes: 1));
+    await alarms.oneShotAt(at, testId);
+    final info = _info()..['$testId'] = AdhanInfo(prayer: Prayer.maghrib, time: at, city: s.location?.city ?? '', hijri: 'تجربة').toJson();
+    await prefs.setString(_infoKey, jsonEncode(info));
   }
 
   Future<void> reschedule(List<PrayerDay> days, PrayerSettings s, DateTime now) async {
@@ -62,7 +75,7 @@ class AdhanScheduler {
     final local = now.toLocal();
     final end = DateTime(local.year, local.month, local.day + window);
     final ids = <int>[];
-    final info = <String, dynamic>{};
+    final info = _info();
     for (final d in days) {
       if (!d.date.isBefore(end)) break;
       for (final p in adhanPrayers) {

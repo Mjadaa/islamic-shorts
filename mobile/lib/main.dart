@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:android_alarm_manager_plus/android_alarm_manager_plus.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'adhan/adhan_service.dart';
 import 'app/shell.dart';
 import 'app/theme.dart';
 import 'core/update_banner.dart';
@@ -16,6 +18,7 @@ import 'reels/reels_bootstrap.dart';
 import 'reels/reels_tab.dart';
 import 'saved/saved_page.dart';
 import 'store/local_store.dart';
+import 'today/today_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -25,6 +28,9 @@ Future<void> main() async {
   final feed = FeedApi(client: client, cacheDir: await getApplicationSupportDirectory());
   final version = (await PackageInfo.fromPlatform()).version;
   final abis = (await DeviceInfoPlugin().androidInfo).supportedAbis;
+  await AndroidAlarmManager.initialize();
+  initAdhanNotifications();
+  renewSchedule(prefs, client: client).ignore(); // refresh times and the next 30 days of adhan
   runApp(IslamicShortsApp(prefs: prefs, store: store, feed: feed, client: client, version: version, abis: abis));
 }
 
@@ -81,7 +87,7 @@ class _IslamicShortsAppState extends State<IslamicShortsApp> {
           check: () => UpdateCheck(widget.client, widget.prefs, abis: widget.abis).check(current: widget.version, now: DateTime.now()),
         ),
         pages: [
-          const _Soon('صفحة اليوم'),
+          TodayPage(prefs: widget.prefs, client: widget.client),
           ReelsBootstrap(
             loadIndex: () async {
               final r = await widget.feed.index();
