@@ -1,0 +1,4 @@
+{
+  "_doc": "Minutes added to Aladhan times per country so they match the official timetable. Example: \"PS\": {\"Fajr\": 2, \"Isha\": -1}. Palestine has no correction yet: compare with the Ministry of Awqaf calendar or your mosque, then fill in the differences.",
+  "PS": {}
+}

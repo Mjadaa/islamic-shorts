@@ -19,6 +19,7 @@ from .collect import ROOT, load_json
 from .content.common import normalize_ar as normalize_title
 from .content.common import shard_of
 from .content.publish import publish_content
+from .prayer_corrections import publish_corrections
 from .topics import classify, load_topics
 
 SHARD_SIZE = 3000
@@ -93,6 +94,7 @@ def main():
     config = load_json(ROOT / "channels.json", None)
     index = build(config, ROOT / "data", ROOT / "site", topics=load_topics(ROOT / "topics.json"))
     manifest = publish_content(ROOT, ROOT / "data", ROOT / "site")
+    publish_corrections(ROOT, ROOT / "site")
     print(f"Content: {sum(s['count'] for s in manifest['hadith']['shards'])} hadiths, "
           + ", ".join(f"{k} {v['count']}" for k, v in manifest["islamhouse"].items()))
     print(f"Built {index['total']} videos in {len(index['shards'])} shards")
