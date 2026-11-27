@@ -79,7 +79,7 @@ class PrayerCardState extends State<PrayerCard> {
             ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const Text('مواقيت الصلاة', style: TextStyle(fontFamily: AppText.naskh, fontSize: 20, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 6),
-                const Text('اختر مدينتك لعرض المواقيت وتفعيل الأذان.', style: TextStyle(color: AppColors.mist)),
+                const Text('اختر مدينتك لعرض المواقيت.', style: TextStyle(color: AppColors.mist)),
                 const SizedBox(height: 10),
                 FilledButton(onPressed: widget.onOpenSettings, child: const Text('اختيار المدينة')),
               ])
@@ -102,7 +102,7 @@ class PrayerCardState extends State<PrayerCard> {
       children: [
         Row(children: [
           Expanded(child: Text('$city · ${day.hijri}', style: const TextStyle(color: AppColors.mist, fontSize: 13))),
-          IconButton(icon: const Icon(Icons.tune, size: 20), tooltip: 'إعدادات المواقيت والأذان', onPressed: widget.onOpenSettings),
+          IconButton(icon: const Icon(Icons.tune, size: 20), tooltip: 'إعدادات المواقيت', onPressed: widget.onOpenSettings),
         ]),
         if (next != null) ...[
           Text(prayerNames[next.$1]!, style: const TextStyle(fontFamily: AppText.naskh, fontSize: 30, fontWeight: FontWeight.w700)),

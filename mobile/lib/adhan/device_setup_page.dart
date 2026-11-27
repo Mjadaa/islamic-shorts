@@ -2,6 +2,9 @@ import 'package:android_intent_plus/android_intent.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'adhan_service.dart';
 
 import '../app/theme.dart';
 
@@ -85,6 +88,18 @@ class _DeviceSetupPageState extends State<DeviceSetupPage> {
               body: 'افتح قائمة التطبيقات الأخيرة، اضغط مطولًا على «مقاطع العلماء» واختر القفل 🔒.',
             ),
           ],
+          FutureBuilder<SharedPreferences>(
+            future: SharedPreferences.getInstance(),
+            builder: (_, s) {
+              final err = s.data?.getString(lastAdhanErrorKey);
+              return err == null
+                  ? const SizedBox()
+                  : Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text('آخر خطأ في تشغيل الأذان: $err', style: const TextStyle(color: AppColors.danger, fontSize: 12.5)),
+                    );
+            },
+          ),
           const SizedBox(height: 8),
           const Text('بعد الانتهاء: ارجع واضغط «تجربة الأذان بعد دقيقة» ثم اقفل الشاشة.',
               style: TextStyle(color: AppColors.mist, height: 1.6)),

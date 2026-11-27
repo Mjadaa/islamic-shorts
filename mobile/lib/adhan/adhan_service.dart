@@ -28,7 +28,7 @@ const _currentKey = 'adhan.current';
 /// the most reliable kind on Xiaomi/MIUI.
 class AndroidAlarms implements AlarmBackend {
   @override
-  Future<void> oneShotAt(DateTime at, int id) => AndroidAlarmManager.oneShotAt(
+  Future<void> oneShotAt(DateTime at, int id, {bool persist = true}) => AndroidAlarmManager.oneShotAt(
         at,
         id,
         adhanAlarmCallback,
@@ -36,7 +36,7 @@ class AndroidAlarms implements AlarmBackend {
         allowWhileIdle: true,
         exact: true,
         wakeup: true,
-        rescheduleOnReboot: true,
+        rescheduleOnReboot: persist,
       );
 
   @override
@@ -60,6 +60,9 @@ void initAdhanNotifications() {
     foregroundTaskOptions: ForegroundTaskOptions(
       eventAction: ForegroundTaskEventAction.nothing(),
       allowWakeLock: true,
+      // never restart a killed adhan from the beginning
+      allowAutoRestart: false,
+      stopWithTask: false,
     ),
   );
 }
@@ -74,7 +77,7 @@ Future<void> startAdhan(AdhanInfo info, SharedPreferences prefs) async {
   await prefs.setString(_currentKey, jsonEncode(info.toJson()));
   initAdhanNotifications();
   if (await FlutterForegroundTask.isRunningService) await FlutterForegroundTask.stopService();
-  await FlutterForegroundTask.startService(
+  final result = await FlutterForegroundTask.startService(
     serviceId: 700,
     serviceTypes: [ForegroundServiceTypes.mediaPlayback],
     notificationTitle: 'حان الآن موعد أذان ${prayerNames[info.prayer]}',
@@ -82,7 +85,13 @@ Future<void> startAdhan(AdhanInfo info, SharedPreferences prefs) async {
     notificationButtons: const [NotificationButton(id: 'stop', text: 'إيقاف الأذان')],
     callback: adhanTaskStart,
   );
+  if (result is ServiceRequestFailure) {
+    // Shown on the device setup page, so a failed adhan isn't silent.
+    await prefs.setString(lastAdhanErrorKey, '${DateTime.now().toIso8601String()} · ${result.error}');
+  }
 }
+
+const lastAdhanErrorKey = 'adhan.lastError';
 
 /// Alarm entry point (runs in a background isolate, even when the app is closed).
 @pragma('vm:entry-point')
@@ -90,12 +99,15 @@ Future<void> adhanAlarmCallback(int id) async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
   await prefs.reload();
+  final scheduler = AdhanScheduler(AndroidAlarms(), prefs);
   if (id == AdhanScheduler.reminderId) {
+    // Re-arm first: if the system kills this background work, tomorrow still retries.
+    await AndroidAlarms().oneShotAt(DateTime.now().add(const Duration(days: 1)), AdhanScheduler.reminderId);
     await renewSchedule(prefs); // fetch the coming months and set the next 30 days
     return;
   }
-  final info = AdhanScheduler(AndroidAlarms(), prefs).infoFor(id);
-  if (info == null) return;
+  final info = await scheduler.takeDue(id, DateTime.now().toUtc());
+  if (info == null) return; // already played, or replayed long after its time (e.g. reboot)
   await startAdhan(info, prefs);
 }
 
@@ -114,8 +126,13 @@ class AdhanTaskHandler extends TaskHandler {
     await prefs.reload();
     final raw = prefs.getString(_currentKey);
     final info = raw == null ? null : AdhanInfo.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+    // A restart by the system (after a kill) or a stale adhan must not replay from the start.
+    if (starter == TaskStarter.system || info == null || DateTime.now().toUtc().difference(info.time) > const Duration(minutes: 6)) {
+      _stop();
+      return;
+    }
     final s = PrayerSettings.load(prefs);
-    final path = info?.prayer == Prayer.fajr ? (s.fajrSoundPath ?? s.soundPath) : s.soundPath;
+    final path = info.prayer == Prayer.fajr ? (s.fajrSoundPath ?? s.soundPath) : s.soundPath;
 
     _safety = Timer(const Duration(minutes: 6), _stop);
     _flip = flips(accelerometerEventStream().map((e) => (DateTime.now(), e.z))).listen((_) => _stop());
@@ -206,4 +223,16 @@ Future<void> renewSchedule(SharedPreferences prefs, {http.Client? client}) async
   final now = DateTime.now();
   final days = await repo.days(DateTime(now.year, now.month), s.location!);
   await AdhanScheduler(AndroidAlarms(), prefs).reschedule(days, s, now.toUtc());
+}
+
+
+/// The adhan is turned off (user request): cancel every alarm a previous version scheduled.
+Future<void> disableAdhan(SharedPreferences prefs) async {
+  final scheduler = AdhanScheduler(AndroidAlarms(), prefs);
+  await scheduler.cancelAll();
+  for (final id in [AdhanScheduler.reminderId, AdhanScheduler.testId]) {
+    await AndroidAlarms().cancel(id);
+  }
+  await prefs.remove('adhan.info');
+  if (await FlutterForegroundTask.isRunningService) await FlutterForegroundTask.stopService();
 }

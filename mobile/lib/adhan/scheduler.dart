@@ -7,7 +7,8 @@ import '../prayer/prayer_settings.dart';
 
 /// Exact alarms (android_alarm_manager_plus in the app, a fake in tests).
 abstract interface class AlarmBackend {
-  Future<void> oneShotAt(DateTime at, int id);
+  /// [persist]: re-arm after a reboot (prayer alarms yes, the test adhan no).
+  Future<void> oneShotAt(DateTime at, int id, {bool persist = true});
   Future<void> cancel(int id);
 }
 
@@ -65,9 +66,21 @@ class AdhanScheduler {
   /// «تجربة الأذان بعد دقيقة»: one adhan a minute from now, for checking the phone's setup.
   Future<void> scheduleTest(DateTime now, PrayerSettings s) async {
     final at = now.add(const Duration(minutes: 1));
-    await alarms.oneShotAt(at, testId);
+    await alarms.oneShotAt(at, testId, persist: false);
     final info = _info()..['$testId'] = AdhanInfo(prayer: Prayer.maghrib, time: at, city: s.location?.city ?? '', hijri: 'تجربة').toJson();
     await prefs.setString(_infoKey, jsonEncode(info));
+  }
+
+  /// The alarm [id] fired at [now]: returns what to play once, then forgets and cancels it so a
+  /// reboot can't replay it. Alarms more than [grace] late (replayed after a reboot) are dropped.
+  Future<AdhanInfo?> takeDue(int id, DateTime now, {Duration grace = const Duration(minutes: 10)}) async {
+    final all = _info();
+    final raw = all.remove('$id');
+    await prefs.setString(_infoKey, jsonEncode(all));
+    await alarms.cancel(id);
+    if (raw == null) return null;
+    final info = AdhanInfo.fromJson(raw as Map<String, dynamic>);
+    return now.difference(info.time) > grace ? null : info;
   }
 
   Future<void> reschedule(List<PrayerDay> days, PrayerSettings s, DateTime now) async {
@@ -87,7 +100,8 @@ class AdhanScheduler {
         info['$id'] = AdhanInfo(prayer: p, time: t, city: s.location?.city ?? '', hijri: d.hijri).toJson();
       }
     }
-    await alarms.oneShotAt(now.add(const Duration(days: 25)), reminderId);
+    // Renew daily: a renewal killed by the system or run offline simply retries tomorrow.
+    await alarms.oneShotAt(now.add(const Duration(days: 1)), reminderId);
     ids.add(reminderId);
     await prefs.setStringList(_idsKey, [for (final i in ids) '$i']);
     await prefs.setString(_infoKey, jsonEncode(info));

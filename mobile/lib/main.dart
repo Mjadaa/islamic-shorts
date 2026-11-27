@@ -36,7 +36,7 @@ Future<void> main() async {
   final abis = (await DeviceInfoPlugin().androidInfo).supportedAbis;
   await AndroidAlarmManager.initialize();
   initAdhanNotifications();
-  renewSchedule(prefs, client: client).ignore(); // refresh times and the next 30 days of adhan
+  disableAdhan(prefs).ignore(); // adhan turned off: remove alarms left by older versions
   runApp(IslamicShortsApp(prefs: prefs, store: store, feed: feed, client: client, version: version, abis: abis, content: content));
 }
 

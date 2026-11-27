@@ -1,20 +1,13 @@
-import 'dart:io';
-
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../adhan/adhan_service.dart';
-import '../adhan/device_setup_page.dart';
-import '../adhan/scheduler.dart';
 import '../app/theme.dart';
 import 'location.dart';
 import 'models.dart';
 import 'prayer_settings.dart';
 
-/// Location, calculation method, per-prayer adhan and offsets, adhan sound, device setup.
+/// Prayer times settings: location, calculation method and minute adjustments.
+/// (The adhan itself is turned off at the user's request; times are display-only.)
 class PrayerSettingsPage extends StatefulWidget {
   const PrayerSettingsPage({super.key, required this.prefs});
   final SharedPreferences prefs;
@@ -24,20 +17,10 @@ class PrayerSettingsPage extends StatefulWidget {
 
 class _PrayerSettingsPageState extends State<PrayerSettingsPage> {
   late PrayerSettings _s = PrayerSettings.load(widget.prefs);
-  bool _busy = false;
 
   Future<void> _apply(PrayerSettings s) async {
-    setState(() {
-      _s = s;
-      _busy = true;
-    });
+    setState(() => _s = s);
     await s.save(widget.prefs);
-    await FlutterForegroundTask.requestNotificationPermission();
-    try {
-      await renewSchedule(widget.prefs);
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
   }
 
   Future<void> _useGps() async {
@@ -46,40 +29,16 @@ class _PrayerSettingsPageState extends State<PrayerSettingsPage> {
       await _apply(_s.copyWith(location: loc));
     } on LocationUnavailable catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.reason)));
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تعذّر تحديد الموقع. اختر مدينتك من القائمة.')));
     }
   }
-
-  Future<void> _pickSound({required bool fajr}) async {
-    final files = await FilePicker.pickFiles(type: FileType.audio);
-    final src = files.isEmpty ? null : files.single.path;
-    if (src == null) return;
-    final dir = await getApplicationSupportDirectory();
-    final dest = File('${dir.path}${Platform.pathSeparator}${fajr ? 'adhan_fajr' : 'adhan'}${src.substring(src.lastIndexOf('.'))}');
-    await File(src).copy(dest.path); // keep our own copy even if the original is moved
-    await _apply(fajr ? _s.copyWith(fajrSoundPath: dest.path) : _s.copyWith(soundPath: dest.path));
-  }
-
-  Future<void> _testAdhan() async {
-    await FlutterForegroundTask.requestNotificationPermission();
-    await AdhanScheduler(AndroidAlarms(), widget.prefs).scheduleTest(DateTime.now().toUtc(), _s);
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('سيُؤذَّن بعد دقيقة. اقفل الشاشة وانتظر.'), duration: Duration(seconds: 5)),
-      );
-    }
-  }
-
-  String _name(String? path) => path == null ? 'لم يُختر صوت بعد' : path.split(Platform.pathSeparator).last;
 
   @override
   Widget build(BuildContext context) {
     final loc = _s.location;
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('المواقيت والأذان'),
-        backgroundColor: AppColors.ink,
-        bottom: _busy ? const PreferredSize(preferredSize: Size.fromHeight(2), child: LinearProgressIndicator(minHeight: 2)) : null,
-      ),
+      appBar: AppBar(title: const Text('مواقيت الصلاة'), backgroundColor: AppColors.ink),
       body: ListView(
         children: [
           const _Head('الموقع'),
@@ -108,7 +67,7 @@ class _PrayerSettingsPageState extends State<PrayerSettingsPage> {
               onChanged: (v) => _apply(v == null ? _s.copyWith(clearMethod: true) : _s.copyWith(methodOverride: v)),
             ),
           ),
-          const _Head('الأذان وتعديل الدقائق'),
+          const _Head('تعديل الدقائق'),
           for (final p in adhanPrayers)
             ListTile(
               title: Text(prayerNames[p]!),
@@ -118,40 +77,8 @@ class _PrayerSettingsPageState extends State<PrayerSettingsPage> {
                     onPressed: () => _apply(_s.copyWith(offsets: {..._s.offsets, p: (_s.offsets[p] ?? 0) - 1}))),
                 IconButton(icon: const Icon(Icons.add), tooltip: 'دقيقة أكثر',
                     onPressed: () => _apply(_s.copyWith(offsets: {..._s.offsets, p: (_s.offsets[p] ?? 0) + 1}))),
-                Switch(value: _s.enabled[p] ?? true, onChanged: (v) => _apply(_s.copyWith(enabled: {..._s.enabled, p: v}))),
               ]),
             ),
-          const _Head('صوت الأذان'),
-          ListTile(
-            title: const Text('اختر صوت الأذان من جوالك'),
-            subtitle: Text(_name(_s.soundPath)),
-            trailing: const Icon(Icons.library_music_outlined),
-            onTap: () => _pickSound(fajr: false),
-          ),
-          ListTile(
-            title: const Text('صوت خاص للفجر (اختياري)'),
-            subtitle: Text(_s.fajrSoundPath == null ? 'نفس صوت الأذان' : _name(_s.fajrSoundPath)),
-            trailing: const Icon(Icons.library_music_outlined),
-            onTap: () => _pickSound(fajr: true),
-          ),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
-            child: Text('الأذان لا يصدر صوتًا إذا كان الجوال على الصامت أو الاهتزاز أو «عدم الإزعاج». لإيقافه: زر «إيقاف الأذان» أو اقلب الجوال على وجهه.',
-                style: TextStyle(color: AppColors.mist, fontSize: 13, height: 1.6)),
-          ),
-          const _Head('التأكد من عمل الأذان'),
-          ListTile(
-            leading: const Icon(Icons.phone_android),
-            title: const Text('إعداد الجوال للأذان'),
-            subtitle: const Text('مهم لأجهزة شاومي وهواوي وأوبو وفيفو'),
-            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DeviceSetupPage())),
-          ),
-          ListTile(
-            leading: const Icon(Icons.alarm),
-            title: const Text('تجربة الأذان بعد دقيقة'),
-            enabled: loc != null,
-            onTap: _testAdhan,
-          ),
           const SizedBox(height: 24),
         ],
       ),

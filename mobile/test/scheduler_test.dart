@@ -8,8 +8,12 @@ class FakeAlarms implements AlarmBackend {
   final scheduled = <int, DateTime>{};
   @override
   Future<void> cancel(int id) async => scheduled.remove(id);
+  final persistent = <int, bool>{};
   @override
-  Future<void> oneShotAt(DateTime at, int id) async => scheduled[id] = at;
+  Future<void> oneShotAt(DateTime at, int id, {bool persist = true}) async {
+    scheduled[id] = at;
+    persistent[id] = persist;
+  }
 }
 
 List<PrayerDay> days(DateTime start, int n) => [
@@ -65,9 +69,9 @@ void main() {
     expect(alarms.scheduled.length, 3 + 4 * 4 + 1); // + reminder
   });
 
-  test('a renew reminder is set 25 days out', () async {
+  test('a renew reminder is set', () async {
     await scheduler.reschedule(days(DateTime(2026, 11, 27), 3), settings, now);
-    expect(alarms.scheduled[AdhanScheduler.reminderId], now.add(const Duration(days: 25)));
+    expect(alarms.scheduled[AdhanScheduler.reminderId], now.add(const Duration(days: 1)));
   });
 
   test('test adhan fires in a minute and survives a reschedule', () async {
@@ -77,5 +81,28 @@ void main() {
     await scheduler.reschedule(days(DateTime(2026, 11, 27), 2), settings, now);
     expect(alarms.scheduled.containsKey(AdhanScheduler.testId), isTrue);
     expect(scheduler.infoFor(AdhanScheduler.testId), isNotNull);
+  });
+
+  test('a fired alarm is consumed once; a stale one (e.g. replayed after reboot) is dropped', () async {
+    await scheduler.reschedule(days(DateTime(2026, 11, 27), 3), settings, now);
+    final id = AdhanScheduler.idFor(DateTime(2026, 11, 27), Prayer.maghrib); // 11:00 UTC
+    final due = DateTime.utc(2026, 11, 27, 11, 0, 30);
+    expect((await scheduler.takeDue(id, due))!.prayer, Prayer.maghrib);
+    expect(await scheduler.takeDue(id, due), isNull); // consumed
+    expect(alarms.scheduled.containsKey(id), isFalse); // cancelled so a reboot can't replay it
+    final isha = AdhanScheduler.idFor(DateTime(2026, 11, 27), Prayer.isha); // 13:00 UTC
+    expect(await scheduler.takeDue(isha, DateTime.utc(2026, 11, 27, 18)), isNull); // 5 h late → skipped
+  });
+
+  test('test adhan is not persisted across reboots and is consumed', () async {
+    await scheduler.scheduleTest(now, settings);
+    expect(alarms.persistent[AdhanScheduler.testId], isFalse);
+    expect(await scheduler.takeDue(AdhanScheduler.testId, now.add(const Duration(minutes: 1))), isNotNull);
+    expect(scheduler.infoFor(AdhanScheduler.testId), isNull);
+  });
+
+  test('renewal reminder is daily so a missed or offline renewal retries tomorrow', () async {
+    await scheduler.reschedule(days(DateTime(2026, 11, 27), 3), settings, now);
+    expect(alarms.scheduled[AdhanScheduler.reminderId], now.add(const Duration(days: 1)));
   });
 }
