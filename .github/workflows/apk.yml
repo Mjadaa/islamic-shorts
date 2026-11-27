@@ -35,6 +35,9 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      # caches Gradle dependencies between runs (fewer downloads, avoids Maven 429s)
+      - uses: gradle/actions/setup-gradle@v4
+
       - run: npm ci
 
       - name: Create Android project
@@ -57,7 +60,14 @@ jobs:
 
       - name: Build release APK
         working-directory: app/android
-        run: ./gradlew assembleRelease --no-daemon
+        run: |
+          # Maven Central sometimes answers 429 Too Many Requests; retry with a pause.
+          for attempt in 1 2 3; do
+            if ./gradlew assembleRelease --no-daemon; then exit 0; fi
+            echo "Build attempt $attempt failed; retrying in 60s"
+            sleep 60
+          done
+          exit 1
 
       - name: Sign APK
         env:
